@@ -1,5 +1,7 @@
 // Cat built from separately movable parts. It faces right, stands on y = 0,
-// and is about 230 units tall. Colours and markings come from story.json.
+// and is about 230 units tall. Colours and markings come from story.json:
+// coat.pattern "fine" gives a brown tabby many thin stripes, banded legs and a ringed tail;
+// markings can add patches, toes, chin, brows and bridge; headScale makes a kitten.
 import { TAU, clamp, lerp, mix, rad, smooth } from '../math.js';
 import { INK, P, curve, ellipse, ellipsePath, group, inked, joint, limb, limbEnd, n, path, stroke } from '../draw.js';
 
@@ -117,7 +119,8 @@ function headArt(p, look, id) {
     const outer = curve([P(-23, 8), P(-15, -26), P(side * 5, -50 + back * 12), P(16, -25), P(23, 8)], false, 0.85);
     const inner = curve([P(-12, 4), P(-8, -18), P(side * 4, -36 + back * 9), P(9, -17), P(12, 4)], false, 0.85);
     return group(
-      inked([{ d: `${outer}Z`, fill: coat.base }], 4.5) + path(`${inner}Z`, `fill="${ears.inner ?? '#eeb09a'}"`),
+      inked([{ d: `${outer}Z`, fill: coat.base }], 4.5) + path(`${inner}Z`, `fill="${ears.inner ?? '#eeb09a'}"`) +
+        (ears.tuft ? stroke(`M${side * -8} 4Q${side * -7} -12 ${side * -1} -25M${side * -4} 5Q${side * -2} -8 ${side * 3} -18M${side * 0} 6Q${side * 2} -4 ${side * 6} -11`, ears.tuft, 2.8, 'opacity=".9"') : ''),
       `translate(${n(base.x)} ${n(base.y)}) rotate(${n(turn)}) scale(${s})`,
     );
   };
@@ -146,7 +149,25 @@ function headArt(p, look, id) {
         '', `clip-path="url(#${clip})"`);
   };
 
-  const stripes = coat.stripes ? group(
+  const line = (d, w) => stroke(d, coat.stripes, w);
+  const fineStripes = () => {
+    const q = lx * 0.55;
+    return [-1, 1].map((s) =>
+      line(`M${s * 5 + q * 0.6} -58Q${s * 7 + q} -44 ${s * 5 + q} -30`, 4.6) + line(`M${s * 15 + q * 0.6} -56Q${s * 18 + q} -42 ${s * 15 + q} -26`, 5) +
+      line(`M${s * 27 + q * 0.6} -52Q${s * 30 + q} -42 ${s * 28 + q} -33`, 4.4) +
+      line(`M${s * 43 + lx * 0.8} 6Q${s * 54 + lx * 0.4} 5 ${s * 66} 14`, 4.8) + line(`M${s * 41 + lx * 0.8} 17Q${s * 51 + lx * 0.4} 19 ${s * 60} 28`, 4.4)).join('');
+  };
+  const at = (x, y, w, h, color, o = 1) => ellipse(x, y, w, h, `fill="${color}" opacity="${o}"`);
+  const light = markings.brow
+    ? [-1, 1].map((s) => at(s * 23 + lx * 0.9, -16 + ly, 12, 9, markings.brow) + at(s * 40 + lx * 0.85, 26, 18, 12, markings.brow, 0.75)).join('')
+    : '';
+  const bridge = markings.bridge
+    ? path(curve([P(lx - 7, -16 + ly), P(lx + 7, -16 + ly), P(lx * 1.12 + 11, 8 + ly), P(lx * 1.12 + 10, 20 + ly), P(lx * 1.12 - 10, 20 + ly), P(lx * 1.12 - 11, 8 + ly)], true), `fill="${markings.bridge}"`)
+    : '';
+  const chin = markings.chin
+    ? path(curve([P(lx * 1.12, 19 + ly), P(lx * 1.12 + 17, 19 + ly), P(lx * 1.12 + 27, 29 + ly), P(lx * 1.12 + 18, 43), P(lx * 1.12, 52), P(lx * 1.12 - 18, 43), P(lx * 1.12 - 27, 29 + ly), P(lx * 1.12 - 17, 19 + ly)], true), `fill="${markings.chin}"`)
+    : '';
+  const stripes = coat.stripes ? coat.pattern === 'fine' ? fineStripes() : group(
     [-15, 0, 15].map((x) => stroke(`M${n(x * 0.7 + lx * 0.5)} -56L${n(x + lx * 0.6)} ${x ? -29 : -25}`, coat.stripes, 7)).join('') +
     [-1, 1].map((s) => stroke(`M${s * 66} -2Q${s * 54} 1 ${s * 48 + lx * 0.3} 7`, coat.stripes, 6) +
       stroke(`M${s * 64} 14Q${s * 54} 16 ${s * 47 + lx * 0.3} 20`, coat.stripes, 6)).join(''),
@@ -166,7 +187,7 @@ function headArt(p, look, id) {
   const cheeks = [-1, 1].map((s) => ellipse(s * 42 + lx * 0.8, 25, 10, 6.5, 'fill="#e8776a" opacity=".28"')).join('');
   return ear(-1) + ear(1) + inked([{ d: skull, fill: coat.base }], 5) +
     `<clipPath id="${id}-skull"><path d="${skull}"/></clipPath>` +
-    group(stripes + muzzle, '', `clip-path="url(#${id}-skull)"`) + cheeks + eye(-1) + eye(1) + face;
+    group(light + stripes + bridge + muzzle + chin, '', `clip-path="url(#${id}-skull)"`) + cheeks + eye(-1) + eye(1) + face;
 }
 
 /** @param look  character settings from story.json */
@@ -176,6 +197,7 @@ export function drawCat(pose, look, id = 'cat') {
   const { hip, chest, head } = skeleton(p);
   const body = bodyPath(hip, chest, p.sit, p.breath);
   const w = p.walk;
+  const fine = coat.stripes && coat.pattern === 'fine';
 
   // Walking order of a cat: hind, front, other hind, other front.
   const paw = (restX, sitX, offset) => {
@@ -197,7 +219,7 @@ export function drawCat(pose, look, id = 'cat') {
     return {
       shapes: [
         { d: limb(top, k, ankle), stroke: fill, width: front ? 25 : 27 },
-        { d: ellipsePath(foot.x + 5, foot.y - 10, 19, 11.5), fill: markings.socks ?? fill },
+        { d: ellipsePath(foot.x + 5, foot.y - 10, 19, 11.5), fill: markings.socks ?? markings.toes ?? fill },
       ],
       sock: markings.socks
         ? path(limbEnd(top, k, ankle, 0.4), `stroke="${markings.socks}" stroke-width="${front ? 25 : 27}" fill="none"`) +
@@ -209,17 +231,25 @@ export function drawCat(pose, look, id = 'cat') {
           ellipse(ankle.x, ankle.y, front ? 12.5 : 13.5, front ? 12.5 : 13.5, `fill="${coat.shade}"`) +
           ellipse(foot.x + 5, foot.y - 10, 19, 11.5, `fill="${coat.shade}"`), '', 'opacity=".26"')
         : '',
+      bands: fine ? [0.22, 0.45, 0.68, 0.9].map((s) => {
+        const [a, b, u] = s < 0.5 ? [top, k, s * 2] : [k, ankle, s * 2 - 1];
+        const c = mix(a, b, u);
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        const v = P((-(b.y - a.y) / len) * 11, ((b.x - a.x) / len) * 11);
+        if (!front && (s < 0.4 || p.sit > 0.5)) return '';
+        return stroke(`M${n(c.x - v.x)} ${n(c.y - v.y)}Q${n(c.x + 2)} ${n(c.y + 5)} ${n(c.x + v.x * 0.75)} ${n(c.y + v.y * 0.75)}`, coat.stripes, 4.6, `opacity="${far ? 0.6 : 0.9}"`);
+      }).join('') : '',
       toes: stroke(`M${n(foot.x + 11)} ${n(foot.y - 9)}v5M${n(foot.x + 18)} ${n(foot.y - 10)}v4`, INK, 2.4, 'opacity=".7"'),
     };
   };
-  const drawLeg = (l) => inked(l.shapes, 5) + l.sock + l.shade + l.toes;
+  const drawLeg = (l) => inked(l.shapes, 5) + l.sock + l.shade + l.bands + l.toes;
 
   const tp = tailPoints(p, hip, tail);
   const tw = 21 * (tail.thickness ?? 1);
   const tailLine = (from, to, color, cap = 'round') =>
     path(curve(tp.slice(from, to)), `fill="none" stroke="${color}" stroke-width="${n(tw)}" stroke-linecap="${cap}" stroke-linejoin="round"`);
   const tailArt = inked([{ d: curve(tp), stroke: coat.base, width: tw }], 5) +
-    (coat.stripes ? [3, 5, 7].map((i) => {
+    (coat.stripes ? (fine ? [2, 4, 6, 8] : [3, 5, 7]).map((i) => {
       const m = mix(tp[i], tp[i + 1], 0.45);
       return path(`M${n(tp[i].x)} ${n(tp[i].y)}L${n(m.x)} ${n(m.y)}`, `stroke="${coat.stripes}" stroke-width="${n(tw)}"`);
     }).join('') : '') +
@@ -229,27 +259,38 @@ export function drawCat(pose, look, id = 'cat') {
   const lying = p.loaf > 0.6;
   const tucked = [30, 4].map((dx, i) => {
     const [x, y] = [chest.x + dx, -12];
-    const fill = markings.socks ?? coat.base;
+    const fill = markings.socks ?? markings.toes ?? coat.base;
     return inked([{ d: ellipsePath(x, y, 22, 12), fill }], 5) +
       (i === 0 ? ellipse(x, y, 22, 12, `fill="${coat.shade}" opacity=".26"`) : '') +
       stroke(`M${n(x + 8)} ${n(y)}v5M${n(x + 15)} ${n(y - 1)}v4`, INK, 2.4, 'opacity=".7"');
   }).join('');
-  const nothing = { shapes: [], sock: '', toes: '' };
+  const nothing = { shapes: [], sock: '', bands: '', toes: '' };
   const near = lying ? { hind: nothing, front: nothing } : { hind: leg('hind', false), front: leg('front', false) };
   const thigh = P(hip.x + lerp(-4, 6, p.sit), hip.y + lerp(14, 10, p.loaf));
   const neck = { d: `M${n(chest.x + 4)} ${n(chest.y - 6)}L${n(head.x - 8)} ${n(head.y + 14)}`, stroke: coat.base, width: 64 };
 
   const clip = `${id}-body`;
-  const stripe = (s, len, lean) => {
+  const stripe = (s, len, lean, thick = 0.1) => {
     const [a, b, c] = [body.on(s, 1.15), body.on(s + lean, 0.55), body.on(s + lean * 0.4, 1 - len)];
-    const [a2, b2] = [body.on(s + 0.1, 1.15), body.on(s + lean + 0.055, 0.5)];
+    const [a2, b2] = [body.on(s + thick, 1.15), body.on(s + lean + thick * 0.55, 0.5)];
     return path(`M${n(a.x)} ${n(a.y)}Q${n(b.x)} ${n(b.y)} ${n(c.x)} ${n(c.y)}Q${n(b2.x)} ${n(b2.y)} ${n(a2.x)} ${n(a2.y)}Z`, `fill="${coat.stripes}"`);
   };
   const belly = body.on(0.45, -1.05);
   const bodyMarks = group(
     ellipse(belly.x, belly.y, 78, 24, `fill="${coat.shade}" opacity=".45"`) +
-    (coat.stripes ? stripe(0.02, 0.95, -0.05) + stripe(0.26, 1.15, -0.04) + stripe(0.5, 1.05, -0.03) + stripe(0.74, 0.9, -0.02) : ''),
+    (markings.patches ?? []).map((m) => {
+      const c = body.on(m.at, m.height ?? 0.5);
+      const [a, b] = [m.width ?? 20, m.length ?? 26];
+      const lean = (Math.atan2(chest.y - hip.y, chest.x - hip.x) * 180) / Math.PI + (m.turn ?? 12);
+      return group(path(curve([P(-a, -b * 0.3), P(-a * 0.3, -b), P(a * 0.8, -b * 0.7), P(a, b * 0.1), P(a * 0.35, b), P(-a * 0.6, b * 0.6)], true), `fill="${m.color}" opacity="${m.opacity ?? 0.85}"`), `translate(${n(c.x)} ${n(c.y)}) rotate(${n(lean)})`);
+    }).join('') +
+    (fine ? group([-0.14, 0.05, 0.19, 0.37, 0.53, 0.7, 0.86].map((s, i) => stripe(s, [1.25, 0.8, 1.45, 1, 1.5, 0.85, 1.3][i], [-0.09, -0.03, -0.1, -0.05, -0.02, -0.08, -0.04][i], [0.07, 0.05, 0.075, 0.05, 0.07, 0.05, 0.07][i])).join(''), '', 'opacity=".72"') : coat.stripes ? stripe(0.02, 0.95, -0.05) + stripe(0.26, 1.15, -0.04) + stripe(0.5, 1.05, -0.03) + stripe(0.74, 0.9, -0.02) : ''),
     '', `clip-path="url(#${clip})"`);
+  // Dark necklaces across the chest of a tabby.
+  const necklace = fine && !lying ? group([-20, 0, 19].map((dy, i) => {
+    const [x, y] = [chest.x + lerp(20, 16, p.sit), chest.y + dy];
+    return stroke(`M${n(x - 12 + i * 3)} ${n(y - 7)}Q${n(x + 6)} ${n(y + 7)} ${n(x + 25)} ${n(y - 1)}`, coat.stripes, 4.8);
+  }).join(''), '', `clip-path="url(#${clip})" opacity=".85"`) : '';
   const bib = markings.bib
     ? path(curve([
         P(head.x - 4, head.y + 34), P(head.x + 18, head.y + 40), P(chest.x + 36, chest.y - 4), P(chest.x + 33, chest.y + 22),
@@ -265,11 +306,11 @@ export function drawCat(pose, look, id = 'cat') {
       { d: ellipsePath(thigh.x, thigh.y, 38, lerp(lerp(38, 36, p.sit), 30, p.loaf)), fill: coat.base },
       ...near.hind.shapes, ...near.front.shapes,
     ], 5) +
-    `<clipPath id="${clip}"><path d="${body.d}"/></clipPath>` + bodyMarks + bib +
-    near.hind.sock + near.front.sock + near.hind.toes + near.front.toes +
+    `<clipPath id="${clip}"><path d="${body.d}"/></clipPath>` + bodyMarks + bib + necklace +
+    near.hind.sock + near.front.sock + near.hind.bands + near.front.bands + near.hind.toes + near.front.toes +
     stroke(`M${n(thigh.x + 22)} ${n(thigh.y - 26)}Q${n(thigh.x + 44)} ${n(thigh.y - 2)} ${n(thigh.x + 29)} ${n(thigh.y + 22)}`, INK, 3.4, 'opacity=".6"') +
     (lying ? tucked : '') +
-    group(headArt(p, look, id), `translate(${n(head.x)} ${n(head.y)}) rotate(${n(p.headTilt)})`);
+    group(headArt(p, look, id), `translate(${n(head.x)} ${n(head.y)}) rotate(${n(p.headTilt)}) scale(${look.headScale ?? 1})`);
 
   return group(art, `translate(${n(p.x)} ${n(p.y)}) scale(${n(p.scale * p.facing)} ${n(p.scale)})`);
 }
