@@ -1,4 +1,7 @@
-// Turns measured narration lengths into a timeline. Pure, so it is easy to test.
+// Turns line lengths into a timeline. Pure, so it is easy to test.
+
+/** Seconds a line stays on screen when nobody reads it aloud. */
+export const readingTime = (text) => Math.min(7, Math.max(2.4, 1.4 + text.length * 0.055));
 
 /**
  * @param story      story.json contents
@@ -12,7 +15,7 @@ export function buildTiming(story, durations) {
     let cursor = scene.leadIn ?? 1;
     const lines = scene.lines.map((line, i) => {
       const length = durations[`${scene.id}/${line.id}`];
-      if (!(length > 0)) throw new Error(`No narration length for ${scene.id}/${line.id}`);
+      if (!(length > 0)) throw new Error(`No length for ${scene.id}/${line.id}`);
       if (i > 0) cursor += line.pauseBefore ?? scene.pause ?? 0.5;
       const timed = { id: line.id, beat: line.beat, start: cursor, end: cursor + length };
       cursor += length;

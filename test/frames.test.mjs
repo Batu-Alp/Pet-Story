@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { openCapture } from '../src/lib/capture.mjs';
-import { narrate } from '../src/lib/narration.mjs';
+import { prepare } from '../src/lib/soundtrack.mjs';
 import { openProject } from '../src/lib/project.mjs';
 
 test('frames are the same in any order and on any page', { timeout: 120000 }, async () => {
   const project = openProject('examples/tarcin');
-  await narrate(project);
+  await prepare(project);
   const capture = await openCapture(project);
   try {
     const sha = async (frame, t) => createHash('sha1').update(await frame(t)).digest('hex');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildTiming } from '../src/lib/timing.mjs';
+import { buildTiming, readingTime } from '../src/lib/timing.mjs';
 
 const story = {
   video: { fps: 30 },
@@ -25,6 +25,12 @@ test('a longer recording moves what follows it', () => {
   const long = buildTiming(story, { 'a/1': 5, 'a/2': 3, 'b/1': 1 });
   assert.equal(long.scenes[0].lines[1].start - short.scenes[0].lines[1].start, 3);
   assert.ok(Math.abs(long.duration - short.duration - 3) < 1 / 30 + 1e-9);
+});
+
+test('reading time grows with the text, within limits', () => {
+  assert.equal(readingTime('Kısa.'), 2.4);
+  assert.ok(readingTime('Tarçın sokakta yapayalnızdı, kimse yoktu.') > readingTime('Tarçın sokakta yapayalnızdı.'));
+  assert.equal(readingTime('a'.repeat(500)), 7);
 });
 
 test('missing audio is reported', () => {

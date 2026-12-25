@@ -5,11 +5,11 @@ import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { openCapture } from '../lib/capture.mjs';
 import { tool } from '../lib/env.mjs';
-import { narrate } from '../lib/narration.mjs';
+import { prepare } from '../lib/soundtrack.mjs';
 import { openProject } from '../lib/project.mjs';
 
 const project = openProject(process.argv[2]);
-const timing = await narrate(project);
+const timing = await prepare(project);
 const output = join(project.build, 'video.mp4');
 const workers = Math.max(1, Math.min(6, cpus().length - 2));
 console.log(`${timing.frames} frames, ${timing.duration.toFixed(2)} s, ${workers} pages`);
@@ -17,7 +17,7 @@ console.log(`${timing.frames} frames, ${timing.duration.toFixed(2)} s, ${workers
 const encoder = spawn(tool('ffmpeg'), [
   '-y', '-v', 'error',
   '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(timing.fps), '-i', 'pipe:0',
-  '-i', project.narrationFile,
+  '-i', project.soundtrackFile,
   // Say explicitly which colour matrix is used, or players shift warm tones.
   '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',

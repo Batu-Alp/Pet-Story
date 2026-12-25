@@ -17,7 +17,7 @@ export function openProject(arg = 'examples/tarcin') {
     dir,
     build,
     timingFile: join(build, 'timing.json'),
-    narrationFile: join(build, 'narration.wav'),
+    soundtrackFile: join(build, 'soundtrack.wav'),
     story: JSON.parse(readFileSync(file, 'utf8')),
   };
 }

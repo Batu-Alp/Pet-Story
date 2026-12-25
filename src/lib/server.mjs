@@ -15,7 +15,7 @@ export function serve(project, port = 0) {
   const special = {
     '/project/story.json': project.file,
     '/project/timing.json': project.timingFile,
-    '/project/narration.wav': project.narrationFile,
+    '/project/soundtrack.wav': project.soundtrackFile,
     '/': join(ROOT, 'src/browser/preview.html'),
   };
   const server = createServer((request, response) => {

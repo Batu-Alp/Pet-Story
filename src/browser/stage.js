@@ -49,12 +49,19 @@ export async function createStage(root, story, timing) {
   const vignette = div('vignette');
   const title = div('title');
   const caption = div('caption');
-  const captionText = document.createElement('span');
   const page = div('page');
-  caption.append(captionText);
   root.replaceChildren(world, paper(), vignette, title, caption, page);
   title.textContent = story.title;
   title.lang = caption.lang = story.language;
+
+  let words = [];
+  let captionShown = '';
+  function setCaption(text) {
+    if (text === captionShown) return;
+    captionShown = text;
+    words = text.split(/\s+/).filter(Boolean).map((word) => Object.assign(document.createElement('span'), { textContent: word }));
+    caption.replaceChildren(...words.flatMap((word) => [word, ' ']));
+  }
 
   const prepared = new Map();
   let shown = null;
@@ -114,11 +121,18 @@ export async function createStage(root, story, timing) {
       const { start, end } = scene.lines[line];
       const { text, caption: custom } = config.lines[line];
       const show = smooth(local, start - 0.25, start + 0.05) * (1 - smooth(local, end + 0.05, end + 0.3));
-      captionText.textContent = custom ?? text;
+      setCaption(custom ?? text);
+      // Words settle in one after another, at a calm reading pace.
+      const pace = Math.min(0.16, (0.45 * (end - start)) / words.length);
+      words.forEach((word, i) => {
+        const seen = smooth(local, start + i * pace, start + i * pace + 0.35);
+        word.style.opacity = seen.toFixed(3);
+        word.style.transform = `translateY(${((1 - seen) * 14).toFixed(2)}px)`;
+      });
       caption.style.opacity = show.toFixed(3);
       caption.style.transform = `translate(-50%, ${((1 - show) * 10).toFixed(2)}px)`;
     } else {
-      captionText.textContent = '';
+      setCaption('');
       caption.style.opacity = '0';
     }
 

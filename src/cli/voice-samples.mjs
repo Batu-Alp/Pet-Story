@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { openProject } from '../lib/project.mjs';
-import { audioLength, normalise, speak } from '../lib/narration.mjs';
+import { audioLength, normalise, speak } from '../lib/soundtrack.mjs';
 import { VOICE_CATALOG } from '../lib/voices.mjs';
 
 const STYLES = {

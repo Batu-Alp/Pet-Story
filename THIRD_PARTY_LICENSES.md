@@ -6,13 +6,13 @@ of this repository. Checked on 2026-12-25.
 
 | Component | Use | Licence | In the repository? |
 |---|---|---|---|
-| [Piper](https://github.com/OHF-Voice/piper1-gpl) 1.9.2 (`piper-tts`) | Local speech, run as a separate program | GPL-3.0-or-later | No |
+| [Piper](https://github.com/OHF-Voice/piper1-gpl) 1.9.2 (`piper-tts`) | Optional local speech, run as a separate program | GPL-3.0-or-later | No |
 | [Playwright](https://github.com/microsoft/playwright) 1.66.1 | Frame capture | Apache-2.0 | No |
 | Chromium headless shell | Frame capture | BSD-3-Clause and others | No |
 | [ffmpeg](https://ffmpeg.org) | Encoding, installed by the user | LGPL or GPL, depending on the build | No |
 | [Grandstander](https://github.com/Etcetera-Type-Co/Grandstander) font | Titles and captions | SIL OFL 1.1 ([text](assets/fonts/Grandstander-OFL.txt)) | Yes |
 
-## Voices
+## Voices (optional)
 
 | Voice | Language | Licence | Commercial use |
 |---|---|---|---|
@@ -32,6 +32,14 @@ yourself avoids the restriction.
 | `dcx514ai/piper-tr-turkish-tts-medium` | Its model card says the licence is undecided. |
 | `99eren99/piper-turkish-tts` | No licence. |
 
-## Music and sound effects
+## Music
+
+| Track | Author | Licence | In the repository? |
+|---|---|---|---|
+| ["Vaporware"](https://opengameart.org/content/calm-piano-1-vaporware) | The Cynic Project (cynicmusic.com, pixelsphere.org) | CC0 1.0 | Yes, `assets/music/vaporware.mp3` |
+
+CC0 does not require credit; the author is named as a courtesy.
+
+## Sound effects
 
 None yet.
