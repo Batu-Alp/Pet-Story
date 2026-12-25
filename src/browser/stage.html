@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pet-story stage</title>
+<link rel="stylesheet" href="/src/browser/stage.css">
+<style>body { margin: 0 }</style>
+<div id="stage"></div>
+<script type="module">
+  import { createStage } from '/src/browser/stage.js';
+  const get = (url) => fetch(url).then((r) => r.json());
+  const [story, timing] = await Promise.all([get('/project/story.json'), get('/project/timing.json')]);
+  window.stage = await createStage(document.getElementById('stage'), story, timing);
+  window.stage.renderAt(0);
+  document.documentElement.dataset.ready = 'true';
+</script>

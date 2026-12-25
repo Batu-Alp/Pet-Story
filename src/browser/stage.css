@@ -1,0 +1,22 @@
+@font-face {
+  font-family: Grandstander;
+  src: url('/assets/fonts/Grandstander.ttf');
+  font-weight: 100 900;
+}
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #f8ecd4; font-family: Grandstander, sans-serif; }
+.stage > * { position: absolute; }
+.world, .paper, .vignette, .page { inset: 0; width: 100%; height: 100%; }
+.world { overflow: hidden; }
+.layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.paper { mix-blend-mode: multiply; }
+.vignette { background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgb(70 36 48 / .34) 100%); }
+.page { background: #f8ecd4; }
+.caption {
+  left: 50%; bottom: 34px; width: max-content; max-width: 1560px; box-sizing: border-box; padding: 19px 44px 13px;
+  background: #fdf3dd; border: 4px solid #54342b; border-radius: 34px 28px 36px 26px;
+  color: #4a2d25; font-size: 44px; font-weight: 600; line-height: 1.25; text-align: center; text-wrap: balance;
+}
+.title {
+  left: 0; right: 0; top: 120px; text-align: center; color: #fff6e2; font-size: 168px; font-weight: 700; line-height: 1;
+  -webkit-text-stroke: 18px #54342b; paint-order: stroke fill;
+}

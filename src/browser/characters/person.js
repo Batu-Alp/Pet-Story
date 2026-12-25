@@ -1,0 +1,154 @@
+// Person in a coat, hat and scarf. Faces right, stands on y = 0, about 600 units tall.
+import { TAU, clamp, lerp, mix, rad, smooth } from '../math.js';
+import { INK, P, curve, ellipse, ellipsePath, group, inked, joint, limb, n, path, stroke } from '../draw.js';
+
+export const PERSON_STRIDE = 270;
+
+export const personPose = (pose = {}) => ({
+  x: 0, y: 0, scale: 1, facing: 1,
+  travel: 0, walk: 0,
+  crouch: 0,
+  lean: 0,
+  breath: 0,
+  hand: null,       // world position the near hand reaches for
+  reach: 0,         // 0 arm hangs, 1 hand on target
+  headTilt: 0, lookX: 0.6, lookY: 0,
+  lid: 0, smile: 0.4,
+  scarfWave: 0,
+  ...pose,
+});
+
+function step(travel, offset, amount) {
+  const c = (((travel / PERSON_STRIDE + offset) % 1) + 1) % 1;
+  const stance = 0.6;
+  const reach = PERSON_STRIDE * stance;
+  if (c < stance) return { x: (0.5 - c / stance) * reach * amount, y: 0, roll: 0 };
+  const s = (c - stance) / (1 - stance);
+  return {
+    x: lerp(-0.5, 0.5, smooth(s, 0, 1)) * reach * amount,
+    y: -Math.sin(s * Math.PI) * 34 * amount,
+    roll: Math.sin(s * Math.PI) * 16 * amount,
+  };
+}
+
+function headArt(p, look) {
+  const lx = p.lookX * 15;
+  const ly = p.lookY * 9;
+  const eye = (side) => {
+    const x = lx + side * 21 + 3;
+    const y = 4 + ly;
+    return p.lid > 0.75
+      ? stroke(`M${n(x - 7)} ${n(y)}Q${n(x)} ${n(y + 6)} ${n(x + 7)} ${n(y)}`, INK, 4)
+      : ellipse(x, y, 5.6, 7.6 * (1 - p.lid), `fill="${INK}"`) + ellipse(x + 1.8, y - 2.6, 1.9, 2.1 * (1 - p.lid), 'fill="#fff"');
+  };
+  const face = curve([P(0, -56), P(40, -42), P(57, -4), P(47, 34), P(14, 56), P(-24, 50), P(-52, 22), P(-56, -10), P(-40, -42)], true);
+  const hairBack = curve([P(-8, -62), P(-56, -44), P(-72, 0), P(-74, 46), P(-52, 66), P(-22, 60), P(-10, 20), P(20, -40)], true);
+  const fringe = curve([P(-60, 2), P(-54, -36), P(-10, -52), P(38, -44), P(55, -18), P(32, -24), P(6, -20), P(-14, -26), P(-34, -8), P(-42, 26), P(-60, 34)], true, 0.9);
+  const hat = curve([P(-62, -28), P(-58, -70), P(-14, -98), P(36, -86), P(58, -50), P(58, -28)], false);
+  const brim = curve([P(-66, -30), P(-30, -44), P(20, -46), P(62, -34), P(60, -18), P(18, -28), P(-28, -26), P(-62, -12)], true);
+  const mouth = p.smile;
+  return inked([{ d: hairBack, fill: look.hair }], 4.5) +
+    inked([{ d: face, fill: look.skin }], 4.5) +
+    ellipse(lx - 26, 22 + ly * 0.6, 10, 6.5, 'fill="#e5705f" opacity=".42"') + ellipse(lx + 33, 22 + ly * 0.6, 8.5, 6.5, 'fill="#e5705f" opacity=".42"') +
+    path(fringe, `fill="${look.hair}"`) +
+    eye(-1) + eye(1) +
+    stroke(`M${n(lx - 26)} ${n(-13 + ly)}q8 -5 15 -1M${n(lx + 18)} ${n(-14 + ly)}q7 -4 13 1`, look.hair, 3.6) +
+    stroke(`M${n(lx + 6)} ${n(12 + ly)}q6 4 1 8`, '#c98262', 3.4) +
+    stroke(`M${n(lx - 9)} ${n(29 + ly * 0.7)}Q${n(lx + 5)} ${n(31 + mouth * 13 + ly * 0.7)} ${n(lx + 18)} ${n(28 + ly * 0.7)}`, INK, 3.8) +
+    inked([{ d: ellipsePath(-6, -101, 18, 17), fill: look.scarf }], 4.5) +
+    inked([{ d: `${hat}Z`, fill: look.hat }], 4.5) +
+    [-34, -6, 24].map((x) => stroke(`M${x} -48Q${n(x * 0.9 - 2)} -72 ${n(x * 0.5 - 4)} -88`, '#000', 4, 'opacity=".12"')).join('') +
+    inked([{ d: brim, fill: look.hat }], 4.5) +
+    path(brim, 'fill="#fff" opacity=".14"');
+}
+
+/** Returns the body and the near arm apart, so a pet can stand between them. */
+export function drawPerson(pose, look) {
+  const p = personPose(pose);
+  const c = p.crouch;
+  const bob = Math.abs(Math.sin((p.travel / PERSON_STRIDE) * TAU)) * 7 * p.walk;
+  const hip = P(lerp(0, -46, c), lerp(-243, -118, c) - bob);
+  const lean = rad(p.lean + c * 21);
+  const torso = lerp(172, 158, c);
+  const chest = P(hip.x + Math.sin(lean) * torso, hip.y - Math.cos(lean) * torso - p.breath * 1.2);
+  const neck = P(chest.x + Math.sin(lean) * 34 + c * 6, chest.y - Math.cos(lean) * 34);
+  const head = P(neck.x + 8 + c * 12, neck.y - 65);
+
+  const leg = (far) => {
+    const s = step(p.travel, far ? 0.5 : 0, p.walk);
+    const rest = far ? 14 : -12;
+    const foot = P(lerp(rest + s.x, far ? 66 : -128, c), s.y);
+    const kneeling = far ? 0 : c;
+    // The kneeling foot stands on its toes, heel lifted.
+    const ankle = P(foot.x + lerp(-4, 32, kneeling), foot.y - lerp(30, 48, kneeling));
+    const start = P(hip.x + (far ? 10 : -6), hip.y + 6);
+    const k = joint(start, ankle, 108, 104, -1);
+    const boot = curve([P(-22, -44), P(18, -46), P(22, -24), P(46, -16), P(47, 0), P(-22, 0)], true, 0.7);
+    return inked([{ d: limb(start, k, ankle), stroke: look.trousers, width: 46 }], 5) +
+      (far ? stroke(limb(start, k, ankle), '#000', 46, 'opacity=".16"') : '') +
+      group(inked([{ d: boot, fill: look.boots }], 5) + stroke('M-20 -5L44 -5', INK, 3, 'opacity=".5"') +
+        (far ? path(boot, 'fill="#000" opacity=".14"') : ''),
+      `translate(${n(foot.x)} ${n(foot.y)}) rotate(${n(s.roll)} -10 -10) rotate(${n(kneeling * 45)} 40 0)`);
+  };
+
+  const toLocal = (w) => P((w.x - p.x) / (p.scale * p.facing), (w.y - p.y) / p.scale);
+  const arm = (far) => {
+    const shoulder = P(chest.x + (far ? 20 : -8), chest.y + 14);
+    const swing = Math.sin((p.travel / PERSON_STRIDE) * TAU) * 34 * p.walk * (far ? -1 : 1);
+    const hang = P(shoulder.x + swing + lerp(10, 76, c), shoulder.y + lerp(176, 118, c) - Math.abs(swing) * 0.12);
+    const target = !far && p.hand ? toLocal(p.hand) : null;
+    const hand = target ? mix(hang, target, p.reach) : hang;
+    // Keep the arm attached: the hand cannot leave its reach.
+    const d = Math.hypot(hand.x - shoulder.x, hand.y - shoulder.y);
+    const max = 186;
+    const h = d > max ? mix(shoulder, hand, max / d) : hand;
+    const k = joint(shoulder, h, 95, 95, 1);
+    const cuff = mix(k, h, 0.82);
+    const a = (Math.atan2(h.y - k.y, h.x - k.x) * 180) / Math.PI;
+    const open = target ? p.reach : 0;
+    const handArt = group(
+      inked([
+        { d: ellipsePath(6, 0, 17, 13), fill: look.skin },
+        { d: `M8 -3L${n(lerp(20, 36, open))} ${n(lerp(3, -2, open))}`, stroke: look.skin, width: 10 },
+        { d: `M8 5L${n(lerp(18, 33, open))} ${n(lerp(8, 8, open))}`, stroke: look.skin, width: 10 },
+        { d: `M2 -8L${n(lerp(12, 18, open))} ${n(lerp(-11, -17, open))}`, stroke: look.skin, width: 9 },
+      ], 4),
+      `translate(${n(h.x)} ${n(h.y)}) rotate(${n(a)})`);
+    return handArt +
+      inked([{ d: limb(shoulder, k, cuff), stroke: look.coat, width: 45 }], 5) +
+      (far ? stroke(limb(shoulder, k, cuff), '#000', 45, 'opacity=".16"') : '') +
+      stroke(`M${n(cuff.x + Math.sin(rad(a)) * 21)} ${n(cuff.y - Math.cos(rad(a)) * 21)}L${n(cuff.x - Math.sin(rad(a)) * 21)} ${n(cuff.y + Math.cos(rad(a)) * 21)}`, INK, 3, 'opacity=".45"');
+  };
+
+  // Coat: shoulders to hem; the hem spreads over the thighs when crouching.
+  const side = (o, s, w) => P(o.x + Math.cos(lean) * w * s, o.y + Math.sin(lean) * w * s);
+  const hemY = lerp(56, 34, c);
+  const coat = curve([
+    side(chest, -1, 50), P(chest.x + Math.sin(lean) * 26, chest.y - 26), side(chest, 1, 52),
+    side(mix(chest, hip, 0.55), 1, 60),
+    P(hip.x + lerp(72, 92, c), hip.y + hemY - lerp(0, 34, c)), P(hip.x, hip.y + hemY + 8), P(hip.x - lerp(70, 56, c), hip.y + hemY),
+    side(mix(chest, hip, 0.55), -1, lerp(60, 55, c)),
+  ], true);
+  const front = curve([side(chest, 1, 22), side(mix(chest, hip, 0.5), 1, 30), P(hip.x + lerp(34, 48, c), hip.y + hemY - c * 6)]);
+  const buttons = [0.3, 0.58, 0.86].map((s) => {
+    const b = side(mix(chest, hip, s), 1, 44);
+    return ellipse(b.x, b.y, 5.5, 5.5, `fill="${look.scarf}" stroke="${INK}" stroke-width="2.5"`);
+  }).join('');
+
+  const sway = Math.sin(p.scarfWave) * 7;
+  const scarfEnd = curve([P(neck.x - 30, neck.y + 6), P(neck.x - 48, neck.y + 46), P(neck.x - 50 + sway, neck.y + 100)]);
+  const stripe = (t) => P(neck.x - 49 + sway * t, neck.y + 46 + 54 * t);
+  const scarf =
+    inked([{ d: scarfEnd, stroke: look.scarf, width: 28 }], 4.5) +
+    [0.35, 0.75].map((t) => { const s = stripe(t); return stroke(`M${n(s.x - 13)} ${n(s.y)}h26`, look.hat, 6); }).join('') +
+    inked([{ d: curve([P(neck.x - 46, neck.y - 8), P(neck.x, neck.y - 20), P(neck.x + 44, neck.y - 6), P(neck.x + 42, neck.y + 20), P(neck.x, neck.y + 30), P(neck.x - 46, neck.y + 20)], true), fill: look.scarf }], 4.5) +
+    stroke(`M${n(neck.x - 30)} ${n(neck.y - 2)}q32 20 66 6`, INK, 3, 'opacity=".35"');
+
+  const art = arm(true) + leg(true) + leg(false) +
+    inked([{ d: coat, fill: look.coat }], 5) +
+    stroke(front, INK, 3, 'opacity=".4"') + buttons +
+    group(headArt(p, look), `translate(${n(head.x)} ${n(head.y)}) rotate(${n(p.headTilt + c * 8)})`) +
+    scarf;
+  const place = (part) => group(part, `translate(${n(p.x)} ${n(p.y)}) scale(${n(p.scale * p.facing)} ${n(p.scale)})`);
+  return { body: place(art), arm: place(arm(false)) };
+}

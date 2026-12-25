@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>pet-story preview</title>
+<link rel="stylesheet" href="/src/browser/stage.css">
+<style>
+  body { margin: 0; height: 100vh; display: grid; grid-template-rows: 1fr auto; background: #2e2433; color: #f8ecd4; font: 600 17px Grandstander, sans-serif; }
+  #view { position: relative; overflow: hidden; }
+  #stage { position: absolute; transform-origin: 0 0; }
+  .controls { padding: 12px 20px 16px; display: grid; gap: 10px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; color: #4a2d25; background: #fdf3dd; border: 0; border-radius: 10px; padding: 9px 14px 6px; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f0ab4b; outline-offset: 2px; }
+  #play { min-width: 92px; background: #f0ab4b; }
+  input { flex: 1; min-width: 200px; accent-color: #f0ab4b; }
+  output { font-variant-numeric: tabular-nums; min-width: 128px; text-align: right; }
+</style>
+<div id="view"><div id="stage"></div></div>
+<div class="controls">
+  <div class="row"><button id="play">Play</button><input id="seek" type="range" min="0" step="0.001" value="0" aria-label="Time"><output id="time"></output></div>
+  <div class="row" id="lines"></div>
+</div>
+<audio id="audio" src="/project/narration.wav" preload="auto"></audio>
+<script type="module">
+  import { createStage } from '/src/browser/stage.js';
+  const $ = (id) => document.getElementById(id);
+  const get = (url) => fetch(url).then((r) => r.json());
+  const [story, timing] = await Promise.all([get('/project/story.json'), get('/project/timing.json')]);
+  const stage = await createStage($('stage'), story, timing);
+  const audio = $('audio');
+
+  function fit() {
+    const { clientWidth: w, clientHeight: h } = $('view');
+    const k = Math.min(w / 1920, h / 1080);
+    $('stage').style.transform = `translate(${(w - 1920 * k) / 2}px, ${(h - 1080 * k) / 2}px) scale(${k})`;
+  }
+  // The audio clock leads; pictures follow it.
+  function show() {
+    const t = audio.currentTime;
+    stage.renderAt(t);
+    $('seek').value = t;
+    $('time').textContent = `${t.toFixed(2)} / ${timing.duration.toFixed(2)} s`;
+  }
+  function loop() {
+    show();
+    if (!audio.paused) requestAnimationFrame(loop);
+  }
+  const toggle = () => (audio.paused ? audio.play() : audio.pause());
+
+  $('seek').max = timing.duration;
+  $('seek').oninput = (e) => { audio.currentTime = Number(e.target.value); };
+  $('play').onclick = toggle;
+  audio.onplay = () => { $('play').textContent = 'Pause'; loop(); };
+  audio.onpause = () => { $('play').textContent = 'Play'; };
+  audio.onseeked = show;
+  timing.scenes.forEach((scene, s) => scene.lines.forEach((line, i) => {
+    const button = document.createElement('button');
+    button.textContent = `${s + 1}.${i + 1} ${line.id}`;
+    button.onclick = () => { audio.currentTime = scene.start + line.start - 0.3; };
+    $('lines').append(button);
+  }));
+  addEventListener('keydown', (e) => {
+    if (e.target !== document.body) return;
+    if (e.code === 'Space') { e.preventDefault(); toggle(); }
+    if (e.code === 'ArrowRight') audio.currentTime += 1 / timing.fps;
+    if (e.code === 'ArrowLeft') audio.currentTime -= 1 / timing.fps;
+  });
+  addEventListener('resize', fit);
+  fit();
+  show();
+</script>
+</html>
