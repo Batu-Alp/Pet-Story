@@ -28,7 +28,7 @@ Object.assign(process.env, {
   PYTHONUTF8: '1',
 });
 
-/** Optional machine settings, e.g. { "ffmpegDir": "E:/tools/ffmpeg/bin" }. */
+/** Optional machine settings, e.g. { "ffmpegDir": "C:/ffmpeg/bin" }. */
 function localConfig() {
   const file = join(ROOT, 'config.local.json');
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
