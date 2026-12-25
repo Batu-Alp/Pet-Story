@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "language": "en",
+  "title": "Scenes",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "characters": {
+    "cat": {
+      "type": "cat",
+      "coat": {
+        "base": "#e8954a",
+        "shade": "#c9713a",
+        "stripes": "#b85a2b"
+      },
+      "markings": {
+        "bib": "#fff3e0",
+        "muzzle": "#fff3e0",
+        "socks": "#fff3e0",
+        "tailTip": "#fff3e0"
+      },
+      "eyes": "#8fae4b",
+      "nose": "#d9777a",
+      "ears": {
+        "inner": "#eeb09a",
+        "size": 1
+      },
+      "tail": {
+        "length": 1,
+        "thickness": 1
+      }
+    },
+    "kitten": {
+      "type": "cat",
+      "coat": {
+        "base": "#e8954a",
+        "shade": "#c9713a",
+        "stripes": "#b85a2b"
+      },
+      "markings": {
+        "bib": "#fff3e0",
+        "muzzle": "#fff3e0",
+        "socks": "#fff3e0",
+        "tailTip": "#fff3e0"
+      },
+      "eyes": "#8fae4b",
+      "nose": "#d9777a",
+      "ears": {
+        "inner": "#eeb09a",
+        "size": 1
+      },
+      "tail": {
+        "length": 0.75,
+        "thickness": 1
+      },
+      "headScale": 1.2
+    },
+    "person": {
+      "type": "person",
+      "skin": "#f2c6a2",
+      "hair": "#4a2c26",
+      "coat": "#2f7d84",
+      "hat": "#c8483f",
+      "scarf": "#f6e3bd",
+      "trousers": "#4d4768",
+      "boots": "#8a4a33",
+      "sweater": "#4d8f93",
+      "slippers": "#c8483f"
+    }
+  },
+  "scenes": [
+    {
+      "id": "asleep",
+      "type": "asleep",
+      "cast": {
+        "pet": "cat",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 2.4,
+      "lines": [
+        {
+          "id": "asleep-1",
+          "beat": "asleep",
+          "seconds": 3.4,
+          "text": "asleep: asleep"
+        }
+      ]
+    },
+    {
+      "id": "balcony-meeting",
+      "type": "balcony-meeting",
+      "cast": {
+        "pet": "kitten",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "balcony-meeting-1",
+          "beat": "settle",
+          "seconds": 3,
+          "text": "balcony-meeting: settle"
+        },
+        {
+          "id": "balcony-meeting-2",
+          "beat": "call",
+          "seconds": 3.2,
+          "text": "balcony-meeting: call"
+        },
+        {
+          "id": "balcony-meeting-3",
+          "beat": "meow",
+          "seconds": 2.4,
+          "text": "balcony-meeting: meow"
+        },
+        {
+          "id": "balcony-meeting-4",
+          "beat": "name",
+          "seconds": 3,
+          "text": "balcony-meeting: name"
+        }
+      ]
+    },
+    {
+      "id": "bread",
+      "type": "bread",
+      "cast": {
+        "pet": "cat",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "bread-1",
+          "beat": "nibble",
+          "seconds": 4,
+          "text": "bread: nibble"
+        }
+      ]
+    },
+    {
+      "id": "fresh-laundry",
+      "type": "fresh-laundry",
+      "cast": {
+        "pet": "cat",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "fresh-laundry-1",
+          "beat": "ironed",
+          "seconds": 3.2,
+          "text": "fresh-laundry: ironed"
+        },
+        {
+          "id": "fresh-laundry-2",
+          "beat": "nap",
+          "seconds": 3.2,
+          "text": "fresh-laundry: nap"
+        }
+      ]
+    },
+    {
+      "id": "hide-and-seek",
+      "type": "hide-and-seek",
+      "cast": {
+        "pet": "cat",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "hide-and-seek-1",
+          "beat": "hide",
+          "seconds": 3.8,
+          "text": "hide-and-seek: hide"
+        },
+        {
+          "id": "hide-and-seek-2",
+          "beat": "bite",
+          "seconds": 3.8,
+          "text": "hide-and-seek: bite"
+        },
+        {
+          "id": "hide-and-seek-3",
+          "beat": "love",
+          "seconds": 3.4,
+          "text": "hide-and-seek: love"
+        }
+      ]
+    },
+    {
+      "id": "mischief",
+      "type": "mischief",
+      "cast": {
+        "pet": "cat",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "mischief-1",
+          "beat": "proud",
+          "seconds": 3,
+          "text": "mischief: proud"
+        },
+        {
+          "id": "mischief-2",
+          "beat": "scratch",
+          "seconds": 3,
+          "text": "mischief: scratch"
+        },
+        {
+          "id": "mischief-3",
+          "beat": "thread",
+          "seconds": 3.4,
+          "text": "mischief: thread"
+        }
+      ]
+    },
+    {
+      "id": "parcel",
+      "type": "parcel",
+      "cast": {
+        "pet": "cat",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "parcel-1",
+          "beat": "arrive",
+          "seconds": 3,
+          "text": "parcel: arrive"
+        },
+        {
+          "id": "parcel-2",
+          "beat": "claim",
+          "seconds": 3.6,
+          "text": "parcel: claim"
+        }
+      ]
+    },
+    {
+      "id": "settling-in",
+      "type": "settling-in",
+      "cast": {
+        "pet": "kitten",
+        "person": "person"
+      },
+      "leadIn": 0.9,
+      "pause": 0.45,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "settling-in-1",
+          "beat": "stay",
+          "seconds": 3.2,
+          "text": "settling-in: stay"
+        },
+        {
+          "id": "settling-in-2",
+          "beat": "close",
+          "seconds": 2.8,
+          "text": "settling-in: close"
+        },
+        {
+          "id": "settling-in-3",
+          "beat": "family",
+          "seconds": 3.2,
+          "text": "settling-in: family"
+        }
+      ]
+    }
+  ],
+  "music": {
+    "file": "../../assets/music/vaporware.mp3",
+    "start": 0,
+    "fadeIn": 1.5,
+    "fadeOut": 3
+  }
+}

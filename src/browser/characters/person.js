@@ -1,4 +1,5 @@
-// Person in a coat, hat and scarf. Faces right, stands on y = 0, about 600 units tall.
+// Person in a coat, hat and scarf, or indoors in a sweater. Set look.hairStyle to "short"
+// for short hair and look.zip to a colour for a zipped top. Faces right, stands on y = 0, about 600 units tall.
 import { TAU, clamp, lerp, mix, rad, smooth } from '../math.js';
 import { INK, P, curve, ellipse, ellipsePath, group, inked, joint, limb, n, path, stroke } from '../draw.js';
 
@@ -45,14 +46,15 @@ function headArt(p, look) {
       : ellipse(x, y, 5.6, 7.6 * (1 - p.lid), `fill="${INK}"`) + ellipse(x + 1.8, y - 2.6, 1.9, 2.1 * (1 - p.lid), 'fill="#fff"');
   };
   const face = curve([P(0, -56), P(40, -42), P(57, -4), P(47, 34), P(14, 56), P(-24, 50), P(-52, 22), P(-56, -10), P(-40, -42)], true);
-  const hairBack = curve([P(-8, -62), P(-56, -44), P(-72, 0), P(-74, 46), P(-52, 66), P(-22, 60), P(-10, 20), P(20, -40)], true);
-  const fringe = curve([P(-60, 2), P(-54, -36), P(-10, -52), P(38, -44), P(55, -18), P(32, -24), P(6, -20), P(-14, -26), P(-34, -8), P(-42, 26), P(-60, 34)], true, 0.9);
-  const hairTop = curve([P(-66, 14), P(-66, -30), P(-40, -66), P(4, -76), P(44, -60), P(62, -22), P(40, -34), P(6, -34), P(-24, -26), P(-46, 4)], true);
+  const short = look.hairStyle === 'short';
+  const hairBack = short ? curve([P(-4, -66), P(-46, -52), P(-65, -10), P(-60, 22), P(-46, 38), P(-34, 22), P(-20, -20), P(20, -44)], true) : curve([P(-8, -62), P(-56, -44), P(-72, 0), P(-74, 46), P(-52, 66), P(-22, 60), P(-10, 20), P(20, -40)], true);
+  const fringe = short ? curve([P(-60, -4), P(-54, -38), P(-10, -54), P(38, -46), P(54, -26), P(30, -31), P(6, -27), P(-16, -32), P(-36, -16), P(-42, 4), P(-50, 20), P(-60, 14)], true, 0.9) : curve([P(-60, 2), P(-54, -36), P(-10, -52), P(38, -44), P(55, -18), P(32, -24), P(6, -20), P(-14, -26), P(-34, -8), P(-42, 26), P(-60, 34)], true, 0.9);
+  const hairTop = short ? curve([P(-64, 2), P(-66, -34), P(-42, -68), P(0, -82), P(46, -72), P(66, -44), P(58, -24), P(36, -36), P(4, -34), P(-28, -34), P(-48, -10)], true) : curve([P(-66, 14), P(-66, -30), P(-40, -66), P(4, -76), P(44, -60), P(62, -22), P(40, -34), P(6, -34), P(-24, -26), P(-46, 4)], true);
   const hat = curve([P(-62, -28), P(-58, -70), P(-14, -98), P(36, -86), P(58, -50), P(58, -28)], false);
   const brim = curve([P(-66, -30), P(-30, -44), P(20, -46), P(62, -34), P(60, -18), P(18, -28), P(-28, -26), P(-62, -12)], true);
   const mouth = p.smile;
   const dressed = p.indoor
-    ? inked([{ d: ellipsePath(-34, -78, 27, 25), fill: look.hair }], 4.5) + path(hairTop, `fill="${look.hair}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`) +
+    ? (short ? inked([{ d: ellipsePath(-44, 10, 9, 13), fill: look.skin }], 4) : inked([{ d: ellipsePath(-34, -78, 27, 25), fill: look.hair }], 4.5)) + path(hairTop, `fill="${look.hair}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`) +
       stroke('M-40 -50Q-10 -66 22 -58M-50 -34Q-30 -52 -8 -54', '#fff', 4, 'opacity=".13"')
     : inked([{ d: ellipsePath(-6, -101, 18, 17), fill: look.scarf }], 4.5) +
       inked([{ d: `${hat}Z`, fill: look.hat }], 4.5) +
@@ -147,6 +149,11 @@ export function drawPerson(pose, look) {
     return ellipse(b.x, b.y, 5.5, 5.5, `fill="${look.scarf}" stroke="${INK}" stroke-width="2.5"`);
   }).join('');
 
+  const zipFrom = side(chest, 1, 24);
+  const zip = p.indoor && look.zip
+    ? stroke(`M${n(neck.x + 16)} ${n(neck.y + 28)}Q${n(zipFrom.x)} ${n(zipFrom.y)} ${n(side(mix(chest, hip, 0.5), 1, 32).x)} ${n(mix(chest, hip, 0.5).y)}T${n(hip.x + lerp(34, 50, c))} ${n(hip.y + hemY - c * 6 - s0 * 8)}`, look.zip, 5) + ellipse(neck.x + 17, neck.y + 40, 4.5, 8, `fill="${look.zip}" stroke="${INK}" stroke-width="2"`)
+    : '';
+
   const sway = Math.sin(p.scarfWave) * 7;
   const scarfEnd = curve([P(neck.x - 30, neck.y + 6), P(neck.x - 48, neck.y + 46), P(neck.x - 50 + sway, neck.y + 100)]);
   const stripe = (t) => P(neck.x - 49 + sway * t, neck.y + 46 + 54 * t);
@@ -163,7 +170,7 @@ export function drawPerson(pose, look) {
     inked([{ d: coat, fill: cloth }], 5) +
     (p.indoor ? '' : stroke(front, INK, 3, 'opacity=".4"') + buttons) +
     group(headArt(p, look), `translate(${n(head.x)} ${n(head.y)}) rotate(${n(p.headTilt + c * 8)})`) +
-    (p.indoor ? collar : scarf);
+    (p.indoor ? collar : scarf) + zip;
   const place = (part) => group(part, `translate(${n(p.x)} ${n(p.y)}) scale(${n(p.scale * p.facing)} ${n(p.scale)})`);
   return { body: place(art), arm: place(arm(false)) };
 }

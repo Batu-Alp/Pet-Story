@@ -7,12 +7,12 @@ import { drawCat } from '../characters/cat.js';
 import { shadow } from './shared.js';
 
 export const beats = ['look', 'push', 'crash'];
-const TOP = 610;
+export const TOP = 610;
 const CAT = 950;
 const EDGE = 1190;
 const FALL = 0.42;
 
-const table = () => shadow(860, FLOOR + 14, 400) +
+export const table = () => shadow(860, FLOOR + 14, 400) +
   [500, 1140].map((x) => shape(box(x, TOP + 26, 38, FLOOR - TOP - 14, x, 1.5), '#8a5a43', 5)).join('') +
   shape(box(452, TOP + 22, 776, 46, 4, 1.5), '#9c674b', 5) + shape(box(424, TOP, 806, 28, 5, 1.5), '#b97b58', 5) + stroke(`M470 ${TOP + 12}h240M800 ${TOP + 14}h190`, '#fff', 4, 'opacity=".2"');
 

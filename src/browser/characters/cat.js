@@ -21,6 +21,7 @@ export const catPose = (pose = {}) => ({
   lookX: 0.5, lookY: 0,
   lid: 0,           // 0 open, 1 closed
   happy: 0,         // closed eyes curve upwards
+  mouth: 0,         // 1 wide open, as in a meow
   pupil: 0.75,
   ears: 0,          // 0 upright, 1 folded back, negative pricked
   tailUp: 0.35, tailCurl: 0.4, tailWave: 0, // tailWave: phase in radians
@@ -53,8 +54,9 @@ function skeleton(p) {
   return { hip, chest, head };
 }
 
-/** World position of a point given relative to the head centre. */
-export function catHeadPoint(pose, dx = 0, dy = 0) {
+/** World position of a point given relative to the head centre. Pass the look's headScale for kittens. */
+export function catHeadPoint(pose, px = 0, py = 0, headScale = 1) {
+  const [dx, dy] = [px * headScale, py * headScale];
   const p = catPose(pose);
   const { head } = skeleton(p);
   const a = rad(p.headTilt);
@@ -179,6 +181,7 @@ function headArt(p, look, id) {
     ? path(curve([P(mx, -14 + my), P(mx + 11, 8 + my), P(mx + 28, 22 + my), P(mx + 22, 42), P(mx, 52), P(mx - 22, 42), P(mx - 28, 22 + my), P(mx - 11, 8 + my)], true), `fill="${markings.muzzle}"`)
     : '';
   const face =
+    (p.mouth > 0.02 ? path(curve([P(mx - 9, 30 + my), P(mx, 28 + my), P(mx + 9, 30 + my), P(mx + 7, 31 + 13 * p.mouth + my), P(mx, 31 + 17 * p.mouth + my), P(mx - 7, 31 + 13 * p.mouth + my)], true), `fill="#8f3f46" stroke="${INK}" stroke-width="3"`) : '') +
     path(`M${n(mx - 7)} ${n(15 + my)}Q${n(mx)} ${n(12 + my)} ${n(mx + 7)} ${n(15 + my)}Q${n(mx + 5)} ${n(22 + my)} ${n(mx)} ${n(23 + my)}Q${n(mx - 5)} ${n(22 + my)} ${n(mx - 7)} ${n(15 + my)}Z`, `fill="${nose}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"`) +
     stroke(`M${n(mx - 13)} ${n(28 + my)}Q${n(mx - 7)} ${n(35 + my)} ${n(mx)} ${n(27 + my)}Q${n(mx + 7)} ${n(35 + my)} ${n(mx + 13)} ${n(28 + my)}`, INK, 3.4) +
     [-1, 1].map((s) => [0, 1].map((i) =>
@@ -236,8 +239,8 @@ export function drawCat(pose, look, id = 'cat') {
         const c = mix(a, b, u);
         const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         const v = P((-(b.y - a.y) / len) * 11, ((b.x - a.x) / len) * 11);
-        if (!front && (s < 0.4 || p.sit > 0.5)) return '';
-        return stroke(`M${n(c.x - v.x)} ${n(c.y - v.y)}Q${n(c.x + 2)} ${n(c.y + 5)} ${n(c.x + v.x * 0.75)} ${n(c.y + v.y * 0.75)}`, coat.stripes, 4.6, `opacity="${far ? 0.6 : 0.9}"`);
+        if (!front && (s < 0.4 || p.sit > 0.98)) return '';
+        return stroke(`M${n(c.x - v.x)} ${n(c.y - v.y)}Q${n(c.x + 2)} ${n(c.y + 5)} ${n(c.x + v.x * 0.75)} ${n(c.y + v.y * 0.75)}`, coat.stripes, 4.6, `opacity="${n((far ? 0.6 : 0.9) * (front ? 1 : 1 - p.sit))}"`);
       }).join('') : '',
       toes: stroke(`M${n(foot.x + 11)} ${n(foot.y - 9)}v5M${n(foot.x + 18)} ${n(foot.y - 10)}v4`, INK, 2.4, 'opacity=".7"'),
     };
@@ -287,10 +290,10 @@ export function drawCat(pose, look, id = 'cat') {
     (fine ? group([-0.14, 0.05, 0.19, 0.37, 0.53, 0.7, 0.86].map((s, i) => stripe(s, [1.25, 0.8, 1.45, 1, 1.5, 0.85, 1.3][i], [-0.09, -0.03, -0.1, -0.05, -0.02, -0.08, -0.04][i], [0.07, 0.05, 0.075, 0.05, 0.07, 0.05, 0.07][i])).join(''), '', 'opacity=".72"') : coat.stripes ? stripe(0.02, 0.95, -0.05) + stripe(0.26, 1.15, -0.04) + stripe(0.5, 1.05, -0.03) + stripe(0.74, 0.9, -0.02) : ''),
     '', `clip-path="url(#${clip})"`);
   // Dark necklaces across the chest of a tabby.
-  const necklace = fine && !lying ? group([-20, 0, 19].map((dy, i) => {
+  const necklace = fine && p.loaf < 0.6 ? group([-20, 0, 19].map((dy, i) => {
     const [x, y] = [chest.x + lerp(20, 16, p.sit), chest.y + dy];
     return stroke(`M${n(x - 12 + i * 3)} ${n(y - 7)}Q${n(x + 6)} ${n(y + 7)} ${n(x + 25)} ${n(y - 1)}`, coat.stripes, 4.8);
-  }).join(''), '', `clip-path="url(#${clip})" opacity=".85"`) : '';
+  }).join(''), '', `clip-path="url(#${clip})" opacity="${n(0.85 * (1 - p.loaf / 0.6))}"`) : '';
   const bib = markings.bib
     ? path(curve([
         P(head.x - 4, head.y + 34), P(head.x + 18, head.y + 40), P(chest.x + 36, chest.y - 4), P(chest.x + 33, chest.y + 22),
@@ -313,4 +316,29 @@ export function drawCat(pose, look, id = 'cat') {
     group(headArt(p, look, id), `translate(${n(head.x)} ${n(head.y)}) rotate(${n(p.headTilt)}) scale(${look.headScale ?? 1})`);
 
   return group(art, `translate(${n(p.x)} ${n(p.y)}) scale(${n(p.scale * p.facing)} ${n(p.scale)})`);
+}
+
+/** Fast asleep, curled into a ball about 260 units wide, tail wrapped around the front. */
+export function drawCurledCat({ x, y, scale = 1, facing = 1, breath = 0 }, look, id = 'cat') {
+  const { coat, markings = {} } = look;
+  const top = -128 - breath * 3;
+  const d = curve([P(-128, -46), P(-104, -98), P(-40, top), P(36, top + 4), P(102, -92), P(126, -44), P(96, -6), P(0, 0), P(-96, -6)], true);
+  const fine = coat.pattern === 'fine';
+  const stripes = coat.stripes ? (fine ? [-98, -70, -42, -14, 14, 42] : [-84, -44, -4, 36]).map((sx, i) =>
+    path(`M${sx - 5} -150L${sx + 7} -150Q${n(sx * 0.95 + 14)} -92 ${n(sx * 0.8 + 4)} ${i % 2 ? -62 : -46}Q${n(sx * 0.95 - 2)} -92 ${sx - 5} -150Z`, `fill="${coat.stripes}"`)).join('') : '';
+  const patches = (markings.patches ?? []).map((m) => ellipse(lerp(-96, 84, m.at), lerp(-60, -112, m.height ?? 0.5), (m.width ?? 20) * 1.3, m.length ?? 26, `fill="${m.color}" opacity="${m.opacity ?? 0.85}"`, 14)).join('');
+  const tail = [P(-120, -52), P(-122, -26), P(-88, -10), P(-40, -5), P(8, -7), P(44, -13)];
+  const tw = 25 * (look.tail?.thickness ?? 1);
+  const ring = (cx, cy) => stroke(`M${cx - 2} ${n(cy - tw / 2 + 3)}L${cx + 2} ${n(cy + tw / 2 - 3)}`, coat.stripes, 6.5);
+  const paw = inked([{ d: ellipsePath(110, -11, 24, 12), fill: markings.socks ?? markings.toes ?? coat.base }], 5) + stroke('M118 -12v5M125 -13v4', INK, 2.4, 'opacity=".7"');
+  const pose = catPose({ lid: 1, lookX: 0.15, ears: 0.15 });
+  return group(
+    inked([{ d, fill: coat.base }], 5) + `<clipPath id="${id}-curl"><path d="${d}"/></clipPath>` +
+    group(ellipse(0, -8, 120, 34, `fill="${coat.shade}" opacity=".4"`) + patches + group(stripes, '', fine ? 'opacity=".72"' : ''), '', `clip-path="url(#${id}-curl)"`) +
+    stroke('M-84 -34Q-78 -78 -36 -80Q0 -78 6 -46', INK, 3.4, 'opacity=".5"') +
+    inked([{ d: curve(tail), stroke: coat.base, width: tw }], 5) +
+    (coat.stripes ? ring(-82, -9) + ring(-56, -6) + ring(-30, -5) : '') +
+    (markings.tailTip ? path(curve(tail.slice(4)), `fill="none" stroke="${markings.tailTip}" stroke-width="${n(tw)}" stroke-linecap="round"`) : '') + paw +
+    group(headArt(pose, look, id), `translate(66 ${n(-55 - breath * 1.6)}) rotate(13) scale(${look.headScale ?? 1})`),
+    `translate(${n(x)} ${n(y)}) scale(${n(scale * facing)} ${n(scale)})`);
 }

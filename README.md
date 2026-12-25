@@ -39,11 +39,20 @@ action follows it. Scene lengths come from the lines.
 | `cup` | It pushes a cup off the table | `look` `push` `crash` |
 | `box` | It ignores its new bed and picks the box | `bed` `box` |
 | `window` | Pet and person at the window in the evening | `window` `together` |
+| `balcony-meeting` | At night a voice comes from below the balcony | `settle` `call` `meow` `name` |
+| `settling-in` | It moves closer on the sofa and stays | `stay` `close` `family` |
+| `mischief` | It scratches the sofa and empties the sewing basket | `proud` `scratch` `thread` |
+| `fresh-laundry` | It naps on the ironed clothes | `ironed` `nap` |
+| `parcel` | A parcel arrives and it takes the box | `arrive` `claim` |
+| `bread` | It nibbles the bread on the table | `nibble` |
+| `hide-and-seek` | It hides, play-fights with a hand, then cuddles | `hide` `bite` `love` |
+| `asleep` | It sleeps curled up on a blanket | `asleep` |
 | `photos` | One or two real photos on an album page | `show` |
 | `drawn-to-photo` | Ending: the drawing turns into a real photo | `drawn` `real` |
 
 Photos take `file`, `ratio` (width / height of the crop) and an optional
-`focus` with `x`, `y` (0 to 1) and `zoom`. See [the example](examples/tarcin/story.json).
+`focus` with `x`, `y` (0 to 1) and `zoom`. See [the example](examples/tarcin/story.json)
+and [the test story](test/scenes/story.json), which covers the other scenes.
 
 ## Voice (optional)
 

@@ -1,3 +1,11 @@
+import * as asleep from './asleep.js';
+import * as balconyMeeting from './balcony-meeting.js';
+import * as bread from './bread.js';
+import * as freshLaundry from './fresh-laundry.js';
+import * as hideAndSeek from './hide-and-seek.js';
+import * as mischief from './mischief.js';
+import * as parcel from './parcel.js';
+import * as settlingIn from './settling-in.js';
 import * as box from './box.js';
 import * as comingHome from './coming-home.js';
 import * as cup from './cup.js';
@@ -17,6 +25,14 @@ export const SCENES = {
   cup,
   box,
   window: windowScene,
+  asleep,
+  'balcony-meeting': balconyMeeting,
+  bread,
+  'fresh-laundry': freshLaundry,
+  'hide-and-seek': hideAndSeek,
+  mischief,
+  parcel,
+  'settling-in': settlingIn,
   photos,
   'drawn-to-photo': drawnToPhoto,
 };

@@ -9,21 +9,22 @@ import { openProject } from '../src/lib/project.mjs';
 import { buildTiming, readingTime } from '../src/lib/timing.mjs';
 
 const { story, dir } = openProject('examples/tarcin');
-const timingFor = (stretch = 1) => buildTiming(story, Object.fromEntries(story.scenes.flatMap((s) =>
+const home = openProject('test/scenes');
+const timingFor = (stretch = 1, tale = story) => buildTiming(tale, Object.fromEntries(tale.scenes.flatMap((s) =>
   s.lines.map((l) => [`${s.id}/${l.id}`, (l.seconds ?? readingTime(l.text)) * stretch]))));
 
-test('the example uses every scene type, with known beats and photos', () => {
-  assert.deepEqual([...new Set(story.scenes.map((s) => s.type))].sort(), Object.keys(SCENES).sort());
-  for (const scene of story.scenes) {
+test('the example and the test story use every scene type, with known beats and photos', () => {
+  assert.deepEqual([...new Set([...story.scenes, ...home.story.scenes].map((s) => s.type))].sort(), Object.keys(SCENES).sort());
+  for (const project of [{ story, dir }, home]) for (const scene of project.story.scenes) {
     const kind = SCENES[scene.type];
     for (const line of scene.lines) assert.ok(kind.beats.includes(line.beat), `${scene.id}: ${line.beat}`);
-    for (const file of kind.photoFiles?.(scene) ?? []) assert.ok(existsSync(resolve(dir, file)), file);
+    for (const file of kind.photoFiles?.(scene) ?? []) assert.ok(existsSync(resolve(project.dir, file)), file);
   }
 });
 
-test('effects exist and stay inside the video', () => {
-  const timing = timingFor();
-  const effects = listEffects(story, timing);
+for (const [name, tale] of [['tarcin', story], ['scenes', home.story]]) test(`effects exist and stay inside the video: ${name}`, () => {
+  const timing = timingFor(1, tale);
+  const effects = listEffects(tale, timing);
   assert.ok(effects.length > 20);
   for (const s of effects) {
     assert.ok(existsSync(join(ROOT, 'assets/sounds', `${s.name}.ogg`)), s.name);

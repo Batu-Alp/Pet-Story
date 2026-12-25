@@ -20,14 +20,14 @@ export const prepare = () => ({
     shelf(300, 320) + pictures(1420, 180) + rug(980, 956, 700, 54, '#7c8fb0') + plant(1830) + bed(),
 });
 
-const wobbleAt = (t, from) => (t > from ? Math.sin((t - from) * 17) * 4.5 * Math.exp(-(t - from) * 3) : 0);
-function carton(part, turn) {
+export const wobbleAt = (t, from) => (t > from ? Math.sin((t - from) * 17) * 4.5 * Math.exp(-(t - from) * 3) : 0);
+export function carton(part, turn, x = BOX, y = Y, flaps = true) {
   const back = shape(wobble([P(-176, -168), P(176, -168), P(168, -10), P(-168, -10)], 31, 2), '#8f6248', 5);
   const front = shape(wobble([P(-184, -150), P(184, -150), P(176, 12), P(-176, 12)], 32, 2), '#cf9d66', 5) +
-    shape(wobble([P(-184, -150), P(-250, -118), P(-236, -82), P(-180, -116)], 34, 2), '#dcae78', 5) + shape(wobble([P(184, -150), P(250, -122), P(238, -84), P(181, -116)], 35, 2), '#dcae78', 5) +
+    (flaps ? shape(wobble([P(-184, -150), P(-250, -118), P(-236, -82), P(-180, -116)], 34, 2), '#dcae78', 5) + shape(wobble([P(184, -150), P(250, -122), P(238, -84), P(181, -116)], 35, 2), '#dcae78', 5) : '') +
     path(wobble([P(-24, -148), P(24, -148), P(23, 10), P(-23, 10)], 36, 1), 'fill="#e8c795"') + stroke('M64 -46h74M76 -26h48', INK, 4, 'opacity=".35"') +
     path('M-104 -40C-134 -62 -122 -88 -104 -72C-86 -88 -74 -62 -104 -40Z', 'fill="#c8675a" opacity=".8"');
-  return group(part === 'back' ? back : front, `translate(${BOX} ${Y}) rotate(${n(turn)})`);
+  return group(part === 'back' ? back : front, `translate(${n(x)} ${n(y)}) rotate(${n(turn)})`);
 }
 
 export function times(b) {

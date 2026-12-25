@@ -6,13 +6,17 @@ import { openCapture } from '../src/lib/capture.mjs';
 import { prepare } from '../src/lib/soundtrack.mjs';
 import { openProject } from '../src/lib/project.mjs';
 
-test('frames are the same in any order and on any page', { timeout: 240000 }, async () => {
-  const project = openProject('examples/tarcin');
+const MOMENTS = { // every scene
+  'examples/tarcin': [0.5, 7.3, 22.4, 37, 49, 55, 66, 79.5, 91.6, 96, 106, 114.6, 118],
+  'test/scenes': [3, 9.5, 14, 22, 29, 34, 42, 50, 56, 61, 68, 73, 77, 84],
+};
+
+for (const [name, times] of Object.entries(MOMENTS)) test(`frames are the same in any order and on any page: ${name}`, { timeout: 240000 }, async () => {
+  const project = openProject(name);
   await prepare(project);
   const capture = await openCapture(project);
   try {
     const sha = async (frame, t) => createHash('sha1').update(await frame(t)).digest('hex');
-    const times = [0.5, 7.3, 22.4, 37, 49, 55, 66, 79.5, 91.6, 96, 106, 114.6, 118]; // every scene
     const [one, two] = [await capture.openPage(), await capture.openPage()];
     const forward = {};
     const backward = {};
