@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "language": "tr",
+  "title": "Tarçın",
+  "video": { "width": 1920, "height": 1080, "fps": 30 },
+  "voice": {
+    "model": "tr_TR-dfki-medium",
+    "lengthScale": 1.15,
+    "noiseScale": 0.5,
+    "noiseWScale": 0.4,
+    "sentenceSilence": 0.55
+  },
+  "characters": {
+    "tarcin": {
+      "type": "cat",
+      "coat": { "base": "#e8954a", "shade": "#c9713a", "stripes": "#b85a2b" },
+      "markings": { "bib": "#fff3e0", "muzzle": "#fff3e0", "socks": "#fff3e0", "tailTip": "#fff3e0" },
+      "eyes": "#8fae4b",
+      "nose": "#d9777a",
+      "ears": { "inner": "#eeb09a", "size": 1 },
+      "tail": { "length": 1, "thickness": 1 }
+    },
+    "elif": {
+      "type": "person",
+      "skin": "#f2c6a2",
+      "hair": "#4a2c26",
+      "coat": "#2f7d84",
+      "hat": "#c8483f",
+      "scarf": "#f6e3bd",
+      "trousers": "#4d4768",
+      "boots": "#8a4a33"
+    }
+  },
+  "scenes": [
+    {
+      "id": "meeting",
+      "type": "street-meeting",
+      "cast": { "pet": "tarcin", "person": "elif" },
+      "leadIn": 1.4,
+      "pause": 0.55,
+      "tail": 2.2,
+      "lines": [
+        { "id": "evening", "beat": "settle", "text": "Yağmurun yeni dindiği bir sonbahar akşamıydı." },
+        { "id": "alone", "beat": "wander", "text": "Tarçın, sokakta tek başına dolaşıyordu." },
+        { "id": "stranger", "beat": "reach", "text": "Derken biri durdu. Yavaşça eğildi ve elini uzattı." },
+        { "id": "trust", "beat": "approach", "text": "Tarçın bir an düşündü. Sonra usulca yaklaştı." },
+        { "id": "home", "beat": "bond", "text": "O akşam, ikisinin de hayatı değişti." }
+      ]
+    }
+  ]
+}
