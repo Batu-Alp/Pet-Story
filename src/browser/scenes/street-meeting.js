@@ -2,10 +2,12 @@
 // Every moment is tied to a narration line ("beat"), never to a fixed second,
 // so a different recording moves the action with it.
 import { TAU, blink, clamp, cruise, hash, lerp, mix, pulse, smooth } from '../math.js';
-import { P, ellipse, group, n, path } from '../draw.js';
-import { STREET_GROUND, leaf, street } from '../backdrops/street.js';
+import { P, group } from '../draw.js';
+import { leaf } from '../backdrops/parts.js';
+import { STREET_GROUND, street } from '../backdrops/street.js';
 import { catHeadPoint, drawCat } from '../characters/cat.js';
 import { drawPerson } from '../characters/person.js';
+import { heart, shadow } from './shared.js';
 
 const CAT = 1.12;
 const PERSON = 0.98;
@@ -109,18 +111,6 @@ function fallingLeaves(t, front) {
   return group(out, '', front ? 'opacity=".9"' : '');
 }
 
-function heart(t, b, at) {
-  const p = clamp((t - b.bond.at(0.45)) / 2.4);
-  if (p <= 0 || p >= 1) return '';
-  const s = smooth(p, 0, 0.18) * 1.15;
-  return group(
-    path('M0 14C-26 -4 -16 -24 -1 -12C14 -25 27 -4 0 14Z', 'fill="#e5605a" stroke="#54342b" stroke-width="3.5" stroke-linejoin="round"'),
-    `translate(${n(at.x + Math.sin(p * 7) * 9)} ${n(at.y - p * 74)}) scale(${n(s)}) rotate(${n(Math.sin(p * 6) * 9)})`,
-    `opacity="${n(1 - smooth(p, 0.62, 1))}"`);
-}
-
-const shadow = (x, w, o = 0.3) => ellipse(x, STREET_GROUND + 3, w, 13, `fill="#3b2f4e" opacity="${o}"`);
-
 /** Layers from back to front. `still` layers never change within the scene. */
 export function render({ t, duration, beat: b, cast, still }) {
   const cat = catAt(t, b, duration);
@@ -143,10 +133,20 @@ export function render({ t, duration, beat: b, cast, still }) {
       {
         id: 'actors', depth: 1,
         svg: fallingLeaves(t, false) +
-          shadow(person.x + person.crouch * 14, 92 + person.crouch * 48) + shadow(cat.x + 6, 128) +
-          human.body + drawCat(cat, cast.pet, 'pet') + human.arm + heart(t, b, top),
+          shadow(person.x + person.crouch * 14, STREET_GROUND, 92 + person.crouch * 48) + shadow(cat.x + 6, STREET_GROUND, 128) +
+          human.body + drawCat(cat, cast.pet, 'pet') + human.arm + heart(t, b.bond.at(0.45), top),
       },
       { id: 'front', depth: 1.18, svg: fallingLeaves(t, true) },
     ],
   };
 }
+
+export const sounds = ({ beat: b, duration }) => {
+  const arrive = b.reach.at(0.24);
+  const steps = [];
+  for (let t = Math.min(b.wander.at(0.45), arrive - 2.6) + 0.5; t < arrive; t += 0.5) steps.push({ name: 'step', at: t, gain: 0.5 });
+  return [
+    { name: 'leaves', at: 0.8, gain: 0.6 }, { name: 'leaves', at: b.wander.at(0.2), gain: 0.6 }, ...steps,
+    { name: 'meow-soft', at: b.approach.at(0.18), gain: 0.4 }, { name: 'purr', at: b.bond.at(0.25), gain: 0.33, until: duration },
+  ];
+};

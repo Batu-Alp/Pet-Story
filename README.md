@@ -1,9 +1,9 @@
 # pet-story
 
 Turns a pet's life story and a few photos into an illustrated animation video with
-short on-screen texts and music. Everything runs on your own computer.
+short on-screen texts, music and sound effects. Everything runs on your own computer.
 
-> Early development. So far there is one scene, a street meeting, with a fictional cat.
+> Early development. The example tells the story of a fictional cat; other animals come later.
 > Written for Windows and macOS, but **tested only on Windows**.
 
 ## Try it
@@ -23,7 +23,27 @@ Add a story folder after `--` to use another story: `npm run render -- stories/m
 The `stories/` folder is ignored by git, so private stories and photos stay private.
 
 Each line in `story.json` stays on screen for `seconds`, or for its reading time if that is
-left out. `music.file` is looped or cut to fit the video.
+left out. `music.file` is looped or cut to fit the video. `"sounds": false` turns sound effects off.
+
+## Scenes
+
+A story is a list of scenes in any order. Each line names the `beat` it belongs to, and the
+action follows it. Scene lengths come from the lines.
+
+| `type` | What happens | Beats |
+|---|---|---|
+| `street-meeting` | A person finds the pet on an autumn street | `settle` `wander` `reach` `approach` `bond` |
+| `coming-home` | The pet steps out of its carrier in a new home | `arrive` `open` `step` |
+| `hiding` | It hides behind the sofa until it smells food | `hide` `food` |
+| `first-night` | It curls up beside its sleeping person | `quiet` `jump` `curl` |
+| `cup` | It pushes a cup off the table | `look` `push` `crash` |
+| `box` | It ignores its new bed and picks the box | `bed` `box` |
+| `window` | Pet and person at the window in the evening | `window` `together` |
+| `photos` | One or two real photos on an album page | `show` |
+| `drawn-to-photo` | Ending: the drawing turns into a real photo | `drawn` `real` |
+
+Photos take `file`, `ratio` (width / height of the crop) and an optional
+`focus` with `x`, `y` (0 to 1) and `zoom`. See [the example](examples/tarcin/story.json).
 
 ## Voice (optional)
 

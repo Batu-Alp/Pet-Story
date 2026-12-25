@@ -1,25 +1,10 @@
 // A small street at dusk, just after rain. Drawn once per scene, in three depths.
 import { lerp, random } from '../math.js';
 import { INK, P, box, curve, ellipse, ellipsePath, group, inked, n, path, stroke, wobble } from '../draw.js';
+import { GLOW, LINE, brush, leaf, shape } from './parts.js';
 
 export const STREET_GROUND = 872; // where characters stand
 const BASE = 716;                 // foot of the houses
-const LINE = 4;
-const GLOW = '#ffd98a';
-
-const shape = (d, fill, line = LINE) => path(d, `fill="${fill}" stroke="${INK}" stroke-width="${line}" stroke-linejoin="round"`);
-
-/** Loose brush marks that keep flat colour from looking flat. */
-function brush(r, x, y, w, h, color, count, opacity = 0.12) {
-  let out = '';
-  for (let i = 0; i < count; i++) {
-    const bx = r.between(x, x + w);
-    const by = r.between(y, y + h);
-    const len = r.between(30, 110);
-    out += stroke(`M${n(bx)} ${n(by)}q${n(len / 2)} ${n(r.between(-7, 7))} ${n(len)} ${n(r.between(-4, 4))}`, color, n(r.between(4, 13)), `opacity="${n(r.between(opacity * 0.4, opacity))}"`);
-  }
-  return out;
-}
 
 function sky() {
   const r = random(11);
@@ -166,13 +151,6 @@ function ground() {
   out += ellipse(1330, 880, 660, 118, 'fill="url(#pool)"');
   for (let i = 0; i < 46; i++) out += leaf(r.between(-200, 2150), r.between(800, 1070), r.between(0, 360), r.between(0.45, 0.95), i);
   return out;
-}
-
-const LEAF = ['#d9772f', '#e6a03c', '#b8502e', '#c9632f'];
-export function leaf(x, y, turn, scale, i, squash = 0.7) {
-  return group(
-    path('M-20 0C-10 -14 8 -13 20 0C8 12 -10 13 -20 0Z', `fill="${LEAF[i % LEAF.length]}" stroke="${INK}" stroke-width="2.4"`) + stroke('M-27 1L13 0', INK, 2, 'opacity=".7"'),
-    `translate(${n(x)} ${n(y)}) scale(1 ${n(squash)}) rotate(${n(turn)}) scale(${n(scale)})`);
 }
 
 function lamp(x) {

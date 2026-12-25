@@ -42,4 +42,25 @@ CC0 does not require credit; the author is named as a courtesy.
 
 ## Sound effects
 
-None yet.
+All in `assets/sounds`, trimmed, filtered and levelled for this project.
+
+| Files | Source | Author | Licence |
+|---|---|---|---|
+| `meow` | [Meow of a Siamese cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav) | freemaster2 | CC0 1.0 |
+| `meow-soft`, `meow-short` | [Maullido de gata hembra joven](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) | George Miquilena | CC0 1.0 |
+| `purr` | [Purr (10 sec loopable)](https://commons.wikimedia.org/wiki/File:Purr_(10_sec_loopable).ogg) | Insanejeff at English Wikipedia | Public domain, released by the author |
+| `crunch-1` to `crunch-3` | [7 Eating Crunches](https://opengameart.org/content/7-eating-crunches) | StarNinjas | CC0 1.0 |
+| `step`, `leaves` | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | CC0 1.0 |
+| `crash`, `thud`, `land-soft`, `carton` | [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | rubberduck | CC0 1.0 |
+| `latch`, `slide`, `paper`, `carton` | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
+| `chime` | Generated for this project | pet-story | MIT |
+
+## Photos in the example
+
+Tarçın is fictional. Different cats stand in for it; resized from the originals.
+
+| File in `examples/tarcin/photos` | Source | Author | Licence |
+|---|---|---|---|
+| `stretching.jpg` | [Stretching red cat](https://commons.wikimedia.org/wiki/File:Stretching_red_cat.jpg) | Gehadad | CC0 1.0 |
+| `washing.jpg` | [Ginger and white cat](https://commons.wikimedia.org/wiki/File:Ginger_and_white_cat.jpg) | Karin Laurila | CC0 1.0 |
+| `today.jpg` | [Chester at Brunswick Square Gardens](https://commons.wikimedia.org/wiki/File:Chester_at_Brunswick_Square_Gardens_2023-02-05.jpg) | Andy Li | CC0 1.0 |

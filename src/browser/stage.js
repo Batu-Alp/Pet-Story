@@ -1,23 +1,38 @@
 // Draws any moment of a story. `renderAt(t)` depends only on t, so the preview
 // and the frame capture always show the same picture.
-import { hash, lerp, smooth } from './math.js';
-import * as streetMeeting from './scenes/street-meeting.js';
+import { hash, smooth } from './math.js';
+import { beatMap } from './beats.js';
+import { SCENES } from './scenes/index.js';
 
-const SCENES = { 'street-meeting': streetMeeting };
 const W = 1920;
 const H = 1080;
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** Line times with fallbacks, so a scene still works when a beat has no line. */
-function beatMap(names, scene) {
-  const map = {};
-  names.forEach((name, i) => {
-    const lines = scene.lines.filter((l) => l.beat === name);
-    const start = lines.length ? lines[0].start : (scene.duration * i) / names.length;
-    const end = lines.length ? lines[lines.length - 1].end : (scene.duration * (i + 0.85)) / names.length;
-    map[name] = { start, end, at: (f) => lerp(start, end, f) };
-  });
-  return map;
+/** Photo cropped to its slot. Kept as a canvas so it is always ready to draw. */
+function crop(image, w, h, focus = {}) {
+  const canvas = document.createElement('canvas');
+  const k = 1.15; // spare pixels for the slow zoom
+  canvas.width = Math.round(w * k);
+  canvas.height = Math.round(h * k);
+  const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight) * (focus.zoom ?? 1);
+  const [sw, sh] = [canvas.width / scale, canvas.height / scale];
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  const at = (f, size, view) => Math.min(Math.max(f * size - view / 2, 0), size - view);
+  context.drawImage(image, at(focus.x ?? 0.5, image.naturalWidth, sw), at(focus.y ?? 0.5, image.naturalHeight, sh), sw, sh, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+async function loadPhotos(story) {
+  const files = new Set(story.scenes.flatMap((s) => SCENES[s.type]?.photoFiles?.(s) ?? []));
+  const images = {};
+  await Promise.all([...files].map(async (file) => {
+    const image = new Image();
+    image.src = `/project/files/${file.split('/').map(encodeURIComponent).join('/')}`;
+    await image.decode().catch(() => { throw new Error(`Photo could not be opened: ${file}`); });
+    images[file] = image;
+  }));
+  return images;
 }
 
 /** Paper grain from seeded noise, drawn once. */
@@ -43,6 +58,8 @@ const div = (className) => Object.assign(document.createElement('div'), { classN
 
 export async function createStage(root, story, timing) {
   await Promise.all([document.fonts.load('600 44px Grandstander', 'ğüşıöçİ'), document.fonts.load('700 120px Grandstander', 'ğüşıöçİ')]);
+
+  const images = await loadPhotos(story);
 
   root.className = 'stage';
   const world = div('world');
@@ -72,11 +89,45 @@ export async function createStage(root, story, timing) {
     shown = index;
     layers = {};
     world.replaceChildren();
+    if (!SCENES[story.scenes[index].type]) throw new Error(`Unknown scene type: ${story.scenes[index].type}`);
     if (!prepared.has(index)) prepared.set(index, SCENES[story.scenes[index].type].prepare(story.scenes[index]));
+  }
+
+  /** Photos are bitmaps, so they live in canvases beside the drawn layers. */
+  function paintPhotos(layer, camera) {
+    let el = layers[layer.id];
+    if (!el) {
+      el = { node: div('photos'), slots: [] };
+      world.append(el.node);
+      layers[layer.id] = el;
+    }
+    layer.photos.forEach((photo, i) => {
+      if (!el.slots[i]) {
+        const slot = div('photo');
+        const canvas = crop(images[photo.file], photo.w, photo.h, photo.focus);
+        slot.append(canvas);
+        el.node.append(slot);
+        el.slots[i] = { slot, canvas };
+      }
+      const { slot, canvas } = el.slots[i];
+      const x = W / 2 + (photo.x - camera.x) * camera.zoom;
+      const y = H / 2 + (photo.y - camera.y) * camera.zoom;
+      Object.assign(slot.style, {
+        width: `${photo.w}px`, height: `${photo.h}px`,
+        transform: `translate(${x.toFixed(3)}px, ${y.toFixed(3)}px) rotate(${photo.rotate.toFixed(3)}deg) scale(${camera.zoom.toFixed(5)}) translate(-50%, -50%)`,
+        clipPath: photo.radius === undefined ? 'inset(0)' : `circle(${photo.radius.toFixed(2)}px at 50% 50%)`,
+      });
+      canvas.style.transform = `scale(${photo.zoom.toFixed(5)})`;
+    });
+    el.slots.forEach(({ slot }, i) => { slot.style.display = i < layer.photos.length ? '' : 'none'; });
   }
 
   function paint({ camera, layers: list }) {
     for (const layer of list) {
+      if (layer.photos) {
+        paintPhotos(layer, camera);
+        continue;
+      }
       let el = layers[layer.id];
       if (!el) {
         const svg = document.createElementNS(SVG, 'svg');
@@ -111,7 +162,7 @@ export async function createStage(root, story, timing) {
     const local = t - scene.start;
     open(index);
 
-    const cast = Object.fromEntries(Object.entries(config.cast).map(([role, id]) => [role, story.characters[id]]));
+    const cast = Object.fromEntries(Object.entries(config.cast ?? {}).map(([role, id]) => [role, story.characters[id]]));
     paint(kind.render({
       t: local, duration: scene.duration, beat: beatMap(kind.beats, scene), cast, still: prepared.get(index), config,
     }));
@@ -138,7 +189,11 @@ export async function createStage(root, story, timing) {
 
     const intro = smooth(t, 0.35, 0.8) * (1 - smooth(t, scene.lines[0].end - 0.5, scene.lines[0].end));
     title.style.opacity = (index === 0 ? intro : 0).toFixed(3);
-    page.style.opacity = Math.max(1 - smooth(t, 0, 0.7), smooth(t, timing.duration - 0.8, timing.duration - 0.05)).toFixed(3);
+    // Scenes meet on a blank page, like leaves of a book.
+    const last = index === timing.scenes.length - 1;
+    const into = 1 - smooth(local, 0, index === 0 ? 0.7 : 0.32);
+    const away = last ? smooth(local, scene.duration - 1, scene.duration - 0.05) : smooth(local, scene.duration - 0.32, scene.duration);
+    page.style.opacity = Math.max(into, away).toFixed(3);
   }
 
   return { renderAt, duration: timing.duration, frames: timing.frames, fps: timing.fps };

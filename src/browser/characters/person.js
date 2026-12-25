@@ -8,9 +8,12 @@ export const personPose = (pose = {}) => ({
   x: 0, y: 0, scale: 1, facing: 1,
   travel: 0, walk: 0,
   crouch: 0,
+  seat: 0,          // sitting on something about 170 units high
+  indoor: false,    // no hat, scarf or coat
   lean: 0,
   breath: 0,
   hand: null,       // world position the near hand reaches for
+  farHand: null,
   reach: 0,         // 0 arm hangs, 1 hand on target
   headTilt: 0, lookX: 0.6, lookY: 0,
   lid: 0, smile: 0.4,
@@ -44,9 +47,17 @@ function headArt(p, look) {
   const face = curve([P(0, -56), P(40, -42), P(57, -4), P(47, 34), P(14, 56), P(-24, 50), P(-52, 22), P(-56, -10), P(-40, -42)], true);
   const hairBack = curve([P(-8, -62), P(-56, -44), P(-72, 0), P(-74, 46), P(-52, 66), P(-22, 60), P(-10, 20), P(20, -40)], true);
   const fringe = curve([P(-60, 2), P(-54, -36), P(-10, -52), P(38, -44), P(55, -18), P(32, -24), P(6, -20), P(-14, -26), P(-34, -8), P(-42, 26), P(-60, 34)], true, 0.9);
+  const hairTop = curve([P(-66, 14), P(-66, -30), P(-40, -66), P(4, -76), P(44, -60), P(62, -22), P(40, -34), P(6, -34), P(-24, -26), P(-46, 4)], true);
   const hat = curve([P(-62, -28), P(-58, -70), P(-14, -98), P(36, -86), P(58, -50), P(58, -28)], false);
   const brim = curve([P(-66, -30), P(-30, -44), P(20, -46), P(62, -34), P(60, -18), P(18, -28), P(-28, -26), P(-62, -12)], true);
   const mouth = p.smile;
+  const dressed = p.indoor
+    ? inked([{ d: ellipsePath(-34, -78, 27, 25), fill: look.hair }], 4.5) + path(hairTop, `fill="${look.hair}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"`) +
+      stroke('M-40 -50Q-10 -66 22 -58M-50 -34Q-30 -52 -8 -54', '#fff', 4, 'opacity=".13"')
+    : inked([{ d: ellipsePath(-6, -101, 18, 17), fill: look.scarf }], 4.5) +
+      inked([{ d: `${hat}Z`, fill: look.hat }], 4.5) +
+      [-34, -6, 24].map((x) => stroke(`M${x} -48Q${n(x * 0.9 - 2)} -72 ${n(x * 0.5 - 4)} -88`, '#000', 4, 'opacity=".12"')).join('') +
+      inked([{ d: brim, fill: look.hat }], 4.5) + path(brim, 'fill="#fff" opacity=".14"');
   return inked([{ d: hairBack, fill: look.hair }], 4.5) +
     inked([{ d: face, fill: look.skin }], 4.5) +
     ellipse(lx - 26, 22 + ly * 0.6, 10, 6.5, 'fill="#e5705f" opacity=".42"') + ellipse(lx + 33, 22 + ly * 0.6, 8.5, 6.5, 'fill="#e5705f" opacity=".42"') +
@@ -54,21 +65,18 @@ function headArt(p, look) {
     eye(-1) + eye(1) +
     stroke(`M${n(lx - 26)} ${n(-13 + ly)}q8 -5 15 -1M${n(lx + 18)} ${n(-14 + ly)}q7 -4 13 1`, look.hair, 3.6) +
     stroke(`M${n(lx + 6)} ${n(12 + ly)}q6 4 1 8`, '#c98262', 3.4) +
-    stroke(`M${n(lx - 9)} ${n(29 + ly * 0.7)}Q${n(lx + 5)} ${n(31 + mouth * 13 + ly * 0.7)} ${n(lx + 18)} ${n(28 + ly * 0.7)}`, INK, 3.8) +
-    inked([{ d: ellipsePath(-6, -101, 18, 17), fill: look.scarf }], 4.5) +
-    inked([{ d: `${hat}Z`, fill: look.hat }], 4.5) +
-    [-34, -6, 24].map((x) => stroke(`M${x} -48Q${n(x * 0.9 - 2)} -72 ${n(x * 0.5 - 4)} -88`, '#000', 4, 'opacity=".12"')).join('') +
-    inked([{ d: brim, fill: look.hat }], 4.5) +
-    path(brim, 'fill="#fff" opacity=".14"');
+    stroke(`M${n(lx - 9)} ${n(29 + ly * 0.7)}Q${n(lx + 5)} ${n(31 + mouth * 13 + ly * 0.7)} ${n(lx + 18)} ${n(28 + ly * 0.7)}`, INK, 3.8) + dressed;
 }
 
 /** Returns the body and the near arm apart, so a pet can stand between them. */
 export function drawPerson(pose, look) {
   const p = personPose(pose);
   const c = p.crouch;
+  const s0 = p.seat;
+  const cloth = p.indoor ? look.sweater ?? look.coat : look.coat;
   const bob = Math.abs(Math.sin((p.travel / PERSON_STRIDE) * TAU)) * 7 * p.walk;
-  const hip = P(lerp(0, -46, c), lerp(-243, -118, c) - bob);
-  const lean = rad(p.lean + c * 21);
+  const hip = P(lerp(0, -46, c), lerp(lerp(-243, -118, c), -186, s0) - bob);
+  const lean = rad(p.lean + c * 21 - s0 * 5);
   const torso = lerp(172, 158, c);
   const chest = P(hip.x + Math.sin(lean) * torso, hip.y - Math.cos(lean) * torso - p.breath * 1.2);
   const neck = P(chest.x + Math.sin(lean) * 34 + c * 6, chest.y - Math.cos(lean) * 34);
@@ -77,16 +85,19 @@ export function drawPerson(pose, look) {
   const leg = (far) => {
     const s = step(p.travel, far ? 0.5 : 0, p.walk);
     const rest = far ? 14 : -12;
-    const foot = P(lerp(rest + s.x, far ? 66 : -128, c), s.y);
+    const foot = P(lerp(lerp(rest + s.x, far ? 66 : -128, c), far ? 128 : 100, s0), s.y);
     const kneeling = far ? 0 : c;
     // The kneeling foot stands on its toes, heel lifted.
     const ankle = P(foot.x + lerp(-4, 32, kneeling), foot.y - lerp(30, 48, kneeling));
     const start = P(hip.x + (far ? 10 : -6), hip.y + 6);
     const k = joint(start, ankle, 108, 104, -1);
-    const boot = curve([P(-22, -44), P(18, -46), P(22, -24), P(46, -16), P(47, 0), P(-22, 0)], true, 0.7);
+    const boot = p.indoor
+      ? curve([P(-24, -26), P(10, -30), P(46, -20), P(48, 0), P(-24, 0)], true, 0.7)
+      : curve([P(-22, -44), P(18, -46), P(22, -24), P(46, -16), P(47, 0), P(-22, 0)], true, 0.7);
+    const shoe = p.indoor ? look.slippers ?? look.hat : look.boots;
     return inked([{ d: limb(start, k, ankle), stroke: look.trousers, width: 46 }], 5) +
       (far ? stroke(limb(start, k, ankle), '#000', 46, 'opacity=".16"') : '') +
-      group(inked([{ d: boot, fill: look.boots }], 5) + stroke('M-20 -5L44 -5', INK, 3, 'opacity=".5"') +
+      group(inked([{ d: boot, fill: shoe }], 5) + stroke('M-20 -5L44 -5', INK, 3, 'opacity=".5"') +
         (far ? path(boot, 'fill="#000" opacity=".14"') : ''),
       `translate(${n(foot.x)} ${n(foot.y)}) rotate(${n(s.roll)} -10 -10) rotate(${n(kneeling * 45)} 40 0)`);
   };
@@ -96,7 +107,8 @@ export function drawPerson(pose, look) {
     const shoulder = P(chest.x + (far ? 20 : -8), chest.y + 14);
     const swing = Math.sin((p.travel / PERSON_STRIDE) * TAU) * 34 * p.walk * (far ? -1 : 1);
     const hang = P(shoulder.x + swing + lerp(10, 76, c), shoulder.y + lerp(176, 118, c) - Math.abs(swing) * 0.12);
-    const target = !far && p.hand ? toLocal(p.hand) : null;
+    const goal = far ? p.farHand : p.hand;
+    const target = goal ? toLocal(goal) : null;
     const hand = target ? mix(hang, target, p.reach) : hang;
     // Keep the arm attached: the hand cannot leave its reach.
     const d = Math.hypot(hand.x - shoulder.x, hand.y - shoulder.y);
@@ -115,18 +127,18 @@ export function drawPerson(pose, look) {
       ], 4),
       `translate(${n(h.x)} ${n(h.y)}) rotate(${n(a)})`);
     return handArt +
-      inked([{ d: limb(shoulder, k, cuff), stroke: look.coat, width: 45 }], 5) +
+      inked([{ d: limb(shoulder, k, cuff), stroke: cloth, width: 45 }], 5) +
       (far ? stroke(limb(shoulder, k, cuff), '#000', 45, 'opacity=".16"') : '') +
       stroke(`M${n(cuff.x + Math.sin(rad(a)) * 21)} ${n(cuff.y - Math.cos(rad(a)) * 21)}L${n(cuff.x - Math.sin(rad(a)) * 21)} ${n(cuff.y + Math.cos(rad(a)) * 21)}`, INK, 3, 'opacity=".45"');
   };
 
   // Coat: shoulders to hem; the hem spreads over the thighs when crouching.
   const side = (o, s, w) => P(o.x + Math.cos(lean) * w * s, o.y + Math.sin(lean) * w * s);
-  const hemY = lerp(56, 34, c);
+  const hemY = p.indoor ? lerp(20, 30, Math.max(c, s0)) : lerp(56, 34, c);
   const coat = curve([
     side(chest, -1, 50), P(chest.x + Math.sin(lean) * 26, chest.y - 26), side(chest, 1, 52),
     side(mix(chest, hip, 0.55), 1, 60),
-    P(hip.x + lerp(72, 92, c), hip.y + hemY - lerp(0, 34, c)), P(hip.x, hip.y + hemY + 8), P(hip.x - lerp(70, 56, c), hip.y + hemY),
+    P(hip.x + lerp(p.indoor ? 62 : 72, 92, c), hip.y + hemY - lerp(0, 34, Math.max(c, s0))), P(hip.x, hip.y + hemY + 8), P(hip.x - lerp(p.indoor ? 60 : 70, 56, c), hip.y + hemY),
     side(mix(chest, hip, 0.55), -1, lerp(60, 55, c)),
   ], true);
   const front = curve([side(chest, 1, 22), side(mix(chest, hip, 0.5), 1, 30), P(hip.x + lerp(34, 48, c), hip.y + hemY - c * 6)]);
@@ -144,11 +156,14 @@ export function drawPerson(pose, look) {
     inked([{ d: curve([P(neck.x - 46, neck.y - 8), P(neck.x, neck.y - 20), P(neck.x + 44, neck.y - 6), P(neck.x + 42, neck.y + 20), P(neck.x, neck.y + 30), P(neck.x - 46, neck.y + 20)], true), fill: look.scarf }], 4.5) +
     stroke(`M${n(neck.x - 30)} ${n(neck.y - 2)}q32 20 66 6`, INK, 3, 'opacity=".35"');
 
+  const collar = inked([{ d: curve([P(neck.x - 34, neck.y + 2), P(neck.x, neck.y - 8), P(neck.x + 34, neck.y + 4), P(neck.x + 32, neck.y + 24), P(neck.x, neck.y + 32), P(neck.x - 34, neck.y + 22)], true), fill: cloth }], 4.5) +
+    path(curve([P(neck.x - 34, neck.y + 2), P(neck.x, neck.y - 8), P(neck.x + 34, neck.y + 4), P(neck.x + 32, neck.y + 24), P(neck.x, neck.y + 32), P(neck.x - 34, neck.y + 22)], true), 'fill="#fff" opacity=".14"');
+
   const art = arm(true) + leg(true) + leg(false) +
-    inked([{ d: coat, fill: look.coat }], 5) +
-    stroke(front, INK, 3, 'opacity=".4"') + buttons +
+    inked([{ d: coat, fill: cloth }], 5) +
+    (p.indoor ? '' : stroke(front, INK, 3, 'opacity=".4"') + buttons) +
     group(headArt(p, look), `translate(${n(head.x)} ${n(head.y)}) rotate(${n(p.headTilt + c * 8)})`) +
-    scarf;
+    (p.indoor ? collar : scarf);
   const place = (part) => group(part, `translate(${n(p.x)} ${n(p.y)}) scale(${n(p.scale * p.facing)} ${n(p.scale)})`);
   return { body: place(art), arm: place(arm(false)) };
 }

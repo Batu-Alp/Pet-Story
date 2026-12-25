@@ -11,6 +11,9 @@ export const catPose = (pose = {}) => ({
   walk: 0,          // 0 standing, 1 walking
   sit: 0,
   crouch: 0,        // wary, low body
+  loaf: 0,          // lying down, legs tucked in
+  paw: null,        // point the near front paw reaches for, in cat units
+  pawReach: 0,
   breath: 0,        // -1..1
   headX: 0, headY: 0, headTilt: 0,
   lookX: 0.5, lookY: 0,
@@ -36,11 +39,14 @@ function step(travel, offset, amount) {
 function skeleton(p) {
   const bob = Math.sin((p.travel / CAT_STRIDE) * TAU * 2) * 2.5 * p.walk;
   const low = p.crouch * 24;
-  const hip = P(lerp(-68, -44, p.sit), lerp(-98, -54, p.sit) + low + bob);
-  const chest = P(lerp(52, 34, p.sit), lerp(-100, -116, p.sit) + low - bob - p.breath * 0.8);
+  const hip = P(lerp(lerp(-68, -44, p.sit), -56, p.loaf), lerp(lerp(-98, -54, p.sit) + low, -47, p.loaf) + bob);
+  const chest = P(
+    lerp(lerp(52, 34, p.sit), 42, p.loaf),
+    lerp(lerp(-100, -116, p.sit) + low, -45, p.loaf) - bob - p.breath * (0.8 + p.loaf * 0.8),
+  );
   const head = P(
-    chest.x + lerp(54, 34, p.sit) + p.headX,
-    chest.y - lerp(64, 76, p.sit) + p.crouch * 22 + p.headY + bob * 0.6,
+    chest.x + lerp(lerp(54, 34, p.sit), 48, p.loaf) + p.headX,
+    chest.y - lerp(lerp(64, 76, p.sit) - p.crouch * 22, 34, p.loaf) + p.headY + bob * 0.6,
   );
   return { hip, chest, head };
 }
@@ -80,7 +86,7 @@ function bodyPath(hip, chest, sit, breath) {
 function tailPoints(p, hip, tail) {
   const count = 12;
   const seg = (15 * (tail.length ?? 1));
-  let a = lerp(168, 258, p.tailUp) - p.sit * 22; // degrees; 180 points back, 270 points up
+  let a = lerp(168, 258, p.tailUp) - Math.max(p.sit, p.loaf) * 22; // degrees; 180 points back, 270 points up
   const pts = [P(hip.x - 30, hip.y - 16)];
   for (let i = 1; i <= count; i++) {
     const s = i / count;
@@ -179,9 +185,10 @@ export function drawCat(pose, look, id = 'cat') {
   const leg = (kind, far) => {
     const front = kind === 'front';
     const top = front ? P(chest.x + (far ? 14 : -4), chest.y + 24) : P(hip.x + (far ? 12 : -8), hip.y + 18);
-    const foot = front
+    const rest = front
       ? paw(far ? 70 : 46, far ? 62 : 40, far ? 0.75 : 0.25)
       : paw(far ? -58 : -84, far ? 6 : -10, far ? 0.5 : 0);
+    const foot = front && !far && p.paw ? mix(rest, p.paw, p.pawReach) : rest;
     const ankle = P(foot.x - 3, foot.y - 15);
     const reach = Math.hypot(ankle.x - top.x, ankle.y - top.y);
     const bone = front ? 33 : 35;
@@ -218,8 +225,18 @@ export function drawCat(pose, look, id = 'cat') {
     }).join('') : '') +
     (markings.tailTip ? tailLine(10, 13, markings.tailTip) : '');
 
-  const near = { hind: leg('hind', false), front: leg('front', false) };
-  const thigh = P(hip.x + lerp(-4, 6, p.sit), hip.y + lerp(14, 14, p.sit));
+  // Lying down, only the front paws show.
+  const lying = p.loaf > 0.6;
+  const tucked = [30, 4].map((dx, i) => {
+    const [x, y] = [chest.x + dx, -12];
+    const fill = markings.socks ?? coat.base;
+    return inked([{ d: ellipsePath(x, y, 22, 12), fill }], 5) +
+      (i === 0 ? ellipse(x, y, 22, 12, `fill="${coat.shade}" opacity=".26"`) : '') +
+      stroke(`M${n(x + 8)} ${n(y)}v5M${n(x + 15)} ${n(y - 1)}v4`, INK, 2.4, 'opacity=".7"');
+  }).join('');
+  const nothing = { shapes: [], sock: '', toes: '' };
+  const near = lying ? { hind: nothing, front: nothing } : { hind: leg('hind', false), front: leg('front', false) };
+  const thigh = P(hip.x + lerp(-4, 6, p.sit), hip.y + lerp(14, 10, p.loaf));
   const neck = { d: `M${n(chest.x + 4)} ${n(chest.y - 6)}L${n(head.x - 8)} ${n(head.y + 14)}`, stroke: coat.base, width: 64 };
 
   const clip = `${id}-body`;
@@ -242,15 +259,16 @@ export function drawCat(pose, look, id = 'cat') {
 
   const art =
     tailArt +
-    drawLeg(leg('hind', true)) + drawLeg(leg('front', true)) +
+    (lying ? '' : drawLeg(leg('hind', true)) + drawLeg(leg('front', true))) +
     inked([
       { d: body.d, fill: coat.base }, neck,
-      { d: ellipsePath(thigh.x, thigh.y, 38, lerp(38, 36, p.sit)), fill: coat.base },
+      { d: ellipsePath(thigh.x, thigh.y, 38, lerp(lerp(38, 36, p.sit), 30, p.loaf)), fill: coat.base },
       ...near.hind.shapes, ...near.front.shapes,
     ], 5) +
     `<clipPath id="${clip}"><path d="${body.d}"/></clipPath>` + bodyMarks + bib +
     near.hind.sock + near.front.sock + near.hind.toes + near.front.toes +
     stroke(`M${n(thigh.x + 22)} ${n(thigh.y - 26)}Q${n(thigh.x + 44)} ${n(thigh.y - 2)} ${n(thigh.x + 29)} ${n(thigh.y + 22)}`, INK, 3.4, 'opacity=".6"') +
+    (lying ? tucked : '') +
     group(headArt(p, look, id), `translate(${n(head.x)} ${n(head.y)}) rotate(${n(p.headTilt)})`);
 
   return group(art, `translate(${n(p.x)} ${n(p.y)}) scale(${n(p.scale * p.facing)} ${n(p.scale)})`);

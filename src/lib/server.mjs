@@ -2,11 +2,13 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { SCENES } from '../browser/scenes/index.js';
 import { ROOT } from './env.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.ttf': 'font/ttf', '.wav': 'audio/wav',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
 };
 // Only these folders are ever served.
 const PUBLIC = ['src/browser', 'assets'].map((d) => join(ROOT, d) + sep);
@@ -17,6 +19,10 @@ export function serve(project, port = 0) {
     '/project/timing.json': project.timingFile,
     '/project/soundtrack.wav': project.soundtrackFile,
     '/': join(ROOT, 'src/browser/preview.html'),
+    // Only the photos that the story names.
+    ...Object.fromEntries(project.story.scenes
+      .flatMap((scene) => SCENES[scene.type]?.photoFiles?.(scene) ?? [])
+      .map((file) => [`/project/files/${file}`, resolve(project.dir, file)])),
   };
   const server = createServer((request, response) => {
     let path;

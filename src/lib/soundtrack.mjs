@@ -1,9 +1,10 @@
-// Sound of the video: music, and narration when a story asks for it.
+// Sound of the video: music, sound effects, and narration when a story asks for it.
 // A line is timed by its recording, by the generated voice, or, without a voice,
 // by how long its text takes to read.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { effectsTrack } from './effects.mjs';
 import { VOICES, tool, venvPython } from './env.mjs';
 import { run } from './run.mjs';
 import { buildTiming, readingTime } from './timing.mjs';
@@ -119,13 +120,14 @@ export async function prepare(project, { log = () => {} } = {}) {
   const timing = buildTiming(story, durations);
   const narration = await narrationTrack(timing, files, build);
   const music = await musicTrack(story.music, dir, timing, build, Boolean(narration));
-  const tracks = [narration, music].filter(Boolean);
+  const effects = await effectsTrack(story, timing, build);
+  const tracks = [narration, music, effects].filter(Boolean);
   await run(tool('ffmpeg'), [
     '-y', '-v', 'error',
     // Silence keeps the preview clock running when a story has no sound at all.
     '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo',
     ...tracks.flatMap((file) => ['-i', file]),
-    '-filter_complex', `amix=inputs=${tracks.length + 1}:normalize=0:duration=longest`,
+    '-filter_complex', `amix=inputs=${tracks.length + 1}:normalize=0:duration=longest,alimiter=limit=0.84:level=false`,
     '-t', String(timing.duration), '-ac', '2', '-ar', '48000', project.soundtrackFile,
   ]);
   writeFileSync(project.timingFile, `${JSON.stringify(timing, null, 2)}\n`);
