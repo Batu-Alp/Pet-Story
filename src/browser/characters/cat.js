@@ -194,9 +194,14 @@ export function drawCat(pose, look, id = 'cat') {
       ],
       sock: markings.socks
         ? path(limbEnd(top, k, ankle, 0.4), `stroke="${markings.socks}" stroke-width="${front ? 25 : 27}" fill="none"`) +
+          ellipse(ankle.x, ankle.y, front ? 12.5 : 13.5, front ? 12.5 : 13.5, `fill="${markings.socks}"`) +
           ellipse(foot.x + 5, foot.y - 10, 19, 11.5, `fill="${markings.socks}"`)
         : '',
-      shade: far ? ellipse(foot.x + 5, foot.y - 10, 19, 11.5, `fill="${coat.shade}" opacity=".3"`) : '',
+      shade: far && markings.socks
+        ? group(path(limbEnd(top, k, ankle, 0.4), `stroke="${coat.shade}" stroke-width="${front ? 25 : 27}" fill="none"`) +
+          ellipse(ankle.x, ankle.y, front ? 12.5 : 13.5, front ? 12.5 : 13.5, `fill="${coat.shade}"`) +
+          ellipse(foot.x + 5, foot.y - 10, 19, 11.5, `fill="${coat.shade}"`), '', 'opacity=".26"')
+        : '',
       toes: stroke(`M${n(foot.x + 11)} ${n(foot.y - 9)}v5M${n(foot.x + 18)} ${n(foot.y - 10)}v4`, INK, 2.4, 'opacity=".7"'),
     };
   };

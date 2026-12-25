@@ -76,11 +76,15 @@ function personAt(t, b, cat) {
   const offered = P(1188, STREET_GROUND - 146 + Math.sin(t * 1.9) * 1.5);
   const s = (Math.sin((t - b.bond.at(0.12)) * 2.3) + 1) / 2;
   const onHead = catHeadPoint(cat, lerp(8, 36, s), lerp(-56, -46, s));
+  // Travel in an arc above the face, not across the eyes.
+  const hand = mix(offered, onHead, love);
+  hand.y -= Math.sin(love * Math.PI) * 95;
+  hand.x += Math.sin(love * Math.PI) * 34;
   return {
     x: from - walked, y: STREET_GROUND + 8, scale: PERSON, facing: -1,
     travel: walked / PERSON, walk, crouch,
     breath: Math.sin(t * TAU * 0.27 + 1),
-    hand: mix(offered, onHead, love), reach,
+    hand, reach,
     headTilt: love * 5 + pulse(t, b.reach.at(0.24), b.reach.at(0.34), b.reach.at(0.9), b.reach.end) * 4,
     lookX: 0.75, lookY: lerp(0.35, 0.8, smooth(t, b.reach.at(0.2), b.reach.at(0.34))),
     lid: blink(t, 21, 3.7),
