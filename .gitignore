@@ -1,0 +1,16 @@
+# Dependencies, browsers, voice models and caches (created by `npm run setup`)
+node_modules/
+.venv/
+.cache/
+
+# Generated narration, timing files and videos
+build/
+
+# Private stories, photos and recordings never belong in the repository
+stories/
+
+# Local machine settings
+config.local.json
+.env
+.DS_Store
+Thumbs.db
