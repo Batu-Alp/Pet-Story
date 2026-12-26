@@ -48,6 +48,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   const look = Math.sin((t - b.open.start) * 1.7);
   const low = lerp(0.95, 0.5, smooth(t, b.step.at(0.4), b.step.end));
   const cat = {
+    time: t,
     x: cx - 52 + travel, y: Y + 4, scale: 1, travel, walk: Math.max(walking, pulse(t, b.open.at(0.35), b.open.at(0.45), b.open.at(0.75), b.open.at(0.85)) * 0.7),
     crouch: low, ears: lerp(0.65, 0.1, out), pupil: 1, lookX: clamp(0.5 + look * 0.5, -1, 1), lookY: -0.35 + 0.2 * look,
     lid: blink(t, 3), breath: Math.sin(t * 3.2), tailUp: lerp(0.02, 0.22, out), tailWave: t * 2.4, tailSwing: 0.25, headTilt: look * 5,

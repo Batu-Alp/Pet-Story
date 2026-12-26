@@ -40,6 +40,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   const birds = pulse(t, b.window.at(0.15), b.window.at(0.35), b.window.at(0.95), b.together.start);
   const love = smooth(t, b.together.at(0.1), b.together.at(0.4));
   const cat = {
+    time: t,
     x: 942, y: SEAT + 4, scale: 1.12, facing: -1, sit: 1, breath: Math.sin(t * 2), headX: love * 6,
     lookX: lerp(0.35, 0.6, love), lookY: -birds * 0.85, headTilt: Math.sin(t * 1.2) * 3 + love * (6 + Math.sin(t * 2) * 5), ears: -birds * 0.3 + love * 0.2,
     pupil: lerp(0.65, 1, birds), lid: blink(t, 23), happy: love, tailUp: 0.06, tailCurl: 0.7, tailWave: t * lerp(3.4, 1.7, love), tailSwing: 0.4,

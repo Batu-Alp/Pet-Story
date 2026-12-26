@@ -62,6 +62,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   const cupGlance = pulse(t, b.look.at(0.2), b.look.at(0.32), b.look.at(0.6), b.look.at(0.72));
   const start = pulse(hit, -0.02, 0.06, 0.16, 0.5);
   const cat = {
+    time: t,
     x: CAT, y: TOP + 6, scale: 1.08, sit: 1, breath: Math.sin(t * 2.2),
     // Looks at the cup, then at us, and keeps looking while pushing.
     lookX: clamp(cupGlance * 1.0 - innocent * pulse(hit, 0.7, 0.9, 1.7, 2) * 1), lookY: cupGlance * 0.7 - innocent * pulse(hit, 0.7, 0.9, 1.7, 2) * 0.9,

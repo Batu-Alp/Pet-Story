@@ -24,6 +24,13 @@ export const tape = (w, h, seed) => group(path(box(-86, -24, 172, 48, seed, 2), 
 
 export const prepare = (scene) => ({ page: page(scene.photos.length + scene.id.length) });
 
+/** A pet nobody sees walks across the page: its prints appear one by one. */
+const trail = (t, seed) => Array.from({ length: 13 }, (_, i) => {
+  const show = smooth(t, 0.5 + i * 0.2, 0.62 + i * 0.2);
+  const y = 905 - Math.sin((i / 12) * Math.PI) * 60 + (i % 2 ? 26 : -26);
+  return show ? group(PAW, `translate(${110 + i * 142} ${n(y)}) rotate(${n(84 + Math.cos((i / 12) * Math.PI) * -8 + (hash(i, seed) - 0.5) * 12)}) scale(${n(0.85 + (1 - show) * 0.4)})`, `fill="#a8604a" opacity="${n(0.5 * show)}"`) : '';
+}).join('');
+
 export function render({ t, duration, config, still }) {
   const count = config.photos.length;
   const h = count === 1 ? 640 : 520;
@@ -33,7 +40,7 @@ export function render({ t, duration, config, still }) {
     const land = smooth(t, at, at + 0.6);
     return {
       file: photo.file, focus: photo.focus, w, h, x: 960 + (i - (count - 1) / 2) * (1640 / count), y: lerp(1500, 430, land),
-      rotate: (count === 1 ? -2.2 : i % 2 ? 3 : -3) + (1 - land) * 14, zoom: 1.02 + 0.07 * smooth(t, 0, duration),
+      rotate: (count === 1 ? -2.2 : i % 2 ? 3 : -3) + (1 - land) * 14 + (t > at + 0.6 ? Math.sin((t - at - 0.6) * 7) * 2.6 * Math.exp(-(t - at - 0.6) * 2.2) : 0), zoom: 1.02 + 0.07 * smooth(t, 0, duration),
     };
   });
   const place = (s) => `translate(${n(s.x)} ${n(s.y)}) rotate(${n(s.rotate)})`;
@@ -41,7 +48,7 @@ export function render({ t, duration, config, still }) {
     camera: { x: 960, y: 540, zoom: 1 },
     layers: [
       { id: 'page', depth: 1, svg: still.page },
-      { id: 'frames', depth: 1, svg: slots.map((s, i) => group(frame(s.w, s.h, i + 2), place(s))).join('') },
+      { id: 'frames', depth: 1, svg: trail(t, count) + slots.map((s, i) => group(frame(s.w, s.h, i + 2), place(s))).join('') },
       { id: 'photos', photos: slots },
       { id: 'tape', depth: 1, svg: slots.map((s, i) => group(tape(s.w, s.h, i + 2), place(s))).join('') },
     ],

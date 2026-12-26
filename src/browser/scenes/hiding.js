@@ -29,6 +29,7 @@ export function render({ t, beat: b, cast, still }) {
   const chew = Math.sin((t - sneak[1]) * 11) * eat;
   const shy = 1 - smooth(t, sneak[0], sneak[1]);
   const cat = {
+    time: t,
     x: 752 + peek + moved, y: FLOOR + lerp(-16, 12, smooth(t, sneak[0], sneak[0] + 0.7)), scale: 1,
     travel: peek + moved + CAT_STRIDE * 0.1, walk,
     crouch: lerp(0.35, 0.72, shy) + eat * 0.25, headX: eat * 34, headY: eat * (62 + chew * 3.5), headTilt: eat * 7 + (1 - eat) * pulse(t, b.hide.at(0.2), b.hide.at(0.3), b.hide.at(0.4), b.hide.at(0.48)) * -9,

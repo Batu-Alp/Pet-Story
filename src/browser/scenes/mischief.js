@@ -4,7 +4,7 @@ import { INK, P, box, curve, ellipse, ellipsePath, group, n, path, stroke, wobbl
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, pictures, plant, room, rug, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
 import { drawCat } from '../characters/cat.js';
-import { shadow } from './shared.js';
+import { burst, cozy, landing, shadow, turnRound } from './shared.js';
 
 export const beats = ['proud', 'scratch', 'thread'];
 const SOFA = 520;
@@ -77,21 +77,23 @@ function threads(t, b) {
 
 const basket = (tilt) => group(shape(wobble([P(-88, -86), P(88, -86), P(70, 0), P(-70, 0)], 5, 2), '#b9834f', 5) + stroke('M-80 -58H80M-76 -32H76M-50 -82L-42 -4M-18 -84L-14 -3M18 -84L14 -3M50 -82L42 -4', INK, 3, 'opacity=".35"') + shape(box(-94, -98, 188, 20, 6, 2), '#cf9d66', 5), `translate(${BASKET} ${Y}) rotate(${n(tilt)} -60 0)`);
 
-export function render({ t, duration, beat: b, cast, still }) {
+function draw({ t, duration, beat: b, cast, still }) {
   const s = scratching(t, b);
   const hit = hitAt(b);
-  const go = [b.thread.start - 0.45, hit - 0.25];
+  const go = [b.thread.start - 0.45, hit - 0.9];
   const moved = cruise(t, ...go, 0.2) * 284;
-  const turned = t > go[0];
+  const turned = t > go[0] - 0.05;
+  const wiggle = pulse(t, hit - 0.95, hit - 0.8, hit - 0.45, hit - 0.35);
   const swat = pulse(t, hit - 0.35, hit - 0.05, hit + 0.12, hit + 0.45);
   const proud = pulse(t, b.proud.at(0.3), b.proud.at(0.45), b.proud.at(0.85), b.proud.end);
   const done = smooth(t, hit + 1, hit + 1.6);
   const up = s.swipe < 0.45 ? smooth(s.swipe, 0, 0.45) : 1 - smooth(s.swipe, 0.45, 1);
   const cat = {
-    x: 1016 + moved, y: Y + 4, scale: 1.05, facing: turned ? 1 : -1, travel: moved / 1.05, walk: pulse(t, go[0], go[0] + 0.12, go[1] - 0.3, go[1]),
+    time: t,
+    x: 1016 + moved + wiggle * Math.sin(t * 26) * 4, y: Y + 4, scale: 1.05, facing: turnRound(t, go[0] - 0.25, -1, 1), squash: landing(t, hit) * 0.35 + wiggle * 0.3, travel: moved / 1.05, walk: pulse(t, go[0], go[0] + 0.12, go[1] - 0.3, go[1]),
     sit: Math.max(1 - smooth(t, go[0] - 0.3, go[0]), smooth(t, go[1] - 0.1, go[1] + 0.2)), breath: Math.sin(t * 2.4),
     paw: turned ? P(104, -96 + swat * 20) : P(142, lerp(-104, -172, up)), pawReach: Math.max(s.on, swat),
-    lookX: turned ? lerp(0.8, 0.05, done) : lerp(0.05, 0.8, s.on), lookY: s.on * -0.35 + swat * 0.4, headTilt: proud * 9 + done * 8 + s.on * Math.sin(s.p * STROKES * Math.PI * 2) * 3,
+    lookX: turned ? lerp(lerp(0.8, 0.95, smooth(t, hit, hit + 0.3)), 0.05, done) : lerp(0.05, 0.8, s.on), lookY: s.on * -0.35 + swat * 0.4, headTilt: proud * 9 + done * 8 + s.on * Math.sin(s.p * STROKES * Math.PI * 2) * 3,
     headX: s.on * -10, lid: Math.max(blink(t, 12), proud * 0.42), pupil: lerp(0.65, 1, Math.max(s.on, swat)), ears: s.on * 0.35 + proud * 0.25, happy: pulse(t, hit + 1.5, hit + 1.8, duration + 1, duration + 2),
     tailUp: lerp(0.15, 0.6, pulse(t, go[0], go[0] + 0.3, go[1], go[1] + 0.3)), tailCurl: 0.6, tailWave: t * lerp(4.4, 3, done), tailSwing: 0.5,
   };
@@ -103,16 +105,18 @@ export function render({ t, duration, beat: b, cast, still }) {
     layers: [
       { id: 'room', depth: 1, svg: still.room },
       { id: 'marks', depth: 1, svg: damage(s.p) },
-      { id: 'actors', depth: 1, svg: shadow(BASKET, Y + 6, 110) + shadow(cat.x + 6, Y + 4, 118) + lines + basket(swat * 11) + rolls + fluff(t, b) + drawCat(cat, cast.pet, 'pet') },
+      { id: 'actors', depth: 1, svg: shadow(BASKET, Y + 6, 110) + shadow(cat.x + 6, Y + 4, 118) + lines + basket(swat * 11) + rolls + fluff(t, b) + drawCat(cat, cast.pet, 'pet') + burst(t, hit, P(BASKET, Y - 120), [-140, -115, -90, -65, -40], 40, 0.45) },
     ],
   };
 }
+
+export const render = cozy(draw, { sun: [920, 120, 400, 300], near: 'right' });
 
 export const sounds = ({ beat: b }) => {
   const from = b.scratch.start - 0.2;
   const step = (b.thread.start - 0.7 - from) / STROKES;
   return [
-    { name: 'meow-short', at: b.proud.at(0.4), gain: 0.3 }, ...Array.from({ length: STROKES }, (_, i) => ({ name: 'slide', at: from + step * (i + 0.4), gain: 0.5 })),
+    { name: 'meow', at: b.proud.at(0.4), gain: 0.22 }, ...Array.from({ length: STROKES }, (_, i) => ({ name: 'slide', at: from + step * (i + 0.4), gain: 0.5 })),
     { name: 'thud', at: hitAt(b), gain: 0.5 }, { name: 'slide', at: hitAt(b) + 0.5, gain: 0.3 },
   ];
 };

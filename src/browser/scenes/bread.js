@@ -3,9 +3,9 @@ import { blink, clamp, hash, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, curve, ellipse, n, path, stroke } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { curtains, pictures, plant, room, rug, shelf, windowFrame, windowView } from '../backdrops/room.js';
-import { drawCat } from '../characters/cat.js';
+import { catHeadPoint, drawCat } from '../characters/cat.js';
 import { TOP, table } from './cup.js';
-import { shadow } from './shared.js';
+import { burst, cozy, shadow } from './shared.js';
 
 export const beats = ['nibble'];
 const CAT = 720;
@@ -28,7 +28,7 @@ function loaf(bites) {
 const COUNT = 4;
 const biteAt = (b, i) => b.nibble.at(0.3) + i * 0.62;
 
-export function render({ t, duration, beat: b, cast, still }) {
+function draw({ t, duration, beat: b, cast, still }) {
   const from = b.nibble.at(0.3) - 0.45;
   const last = biteAt(b, COUNT - 1);
   const at = smooth(t, from, from + 0.35) * (1 - smooth(t, last + 0.35, last + 0.7));
@@ -37,6 +37,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   const check = pulse(t, 0.5, 0.75, from - 0.25, from);
   const caught = smooth(t, last + 0.55, last + 0.8);
   const cat = {
+    time: t,
     x: CAT, y: TOP + 6, scale: 1.05, crouch: 0.25 + at * 0.4, breath: Math.sin(t * 2.4), headX: at * 26 + peck * 25, headY: at * 38 + peck * 15, headTilt: at * 6 + peck * 7 + caught * 5,
     lookX: lerp(at > 0.5 ? 0.9 : 0.6, 0, Math.max(check * (0.5 + 0.5 * Math.sin(t * 5)), caught)), lookY: at * 0.6, lid: Math.max(blink(t, 24), peck * 0.6), ears: check * -0.25 + caught * 0.45, pupil: lerp(0.7, 1, Math.max(at, caught)),
     mouth: at * (1 - peck) * 0.35, tailUp: 0.62, tailCurl: 0.6, tailWave: t * 3.4, tailSwing: 0.4,
@@ -54,9 +55,11 @@ export function render({ t, duration, beat: b, cast, still }) {
     camera: { x: lerp(880, 890, near), y: lerp(560, 560, near), zoom: lerp(1.15, 1.6, near) + 0.03 * smooth(t, last, duration) },
     layers: [
       { id: 'room', depth: 1, svg: still.room },
-      { id: 'actors', depth: 1, svg: shadow(CAT + 6, TOP + 6, 118, 0.2) + loaf(bites) + crumbs + drawCat(cat, cast.pet, 'pet') },
+      { id: 'actors', depth: 1, svg: shadow(CAT + 6, TOP + 6, 118, 0.2) + loaf(bites) + crumbs + drawCat(cat, cast.pet, 'pet') + burst(t, last + 0.65, catHeadPoint(cat), [-130, -105, -75, -50], 84, 0.7) },
     ],
   };
 }
+
+export const render = cozy(draw, { sun: [660, 110, 420, 300] });
 
 export const sounds = ({ beat: b }) => Array.from({ length: COUNT }, (_, i) => ({ name: `crunch-${(i % 3) + 1}`, at: biteAt(b, i), gain: 0.65 }));

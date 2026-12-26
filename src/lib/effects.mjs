@@ -1,12 +1,13 @@
 // Sound effects: scenes say which sound belongs to which moment, this mixes them.
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { beatMap } from '../browser/beats.js';
 import { SCENES } from '../browser/scenes/index.js';
 import { ROOT, tool } from './env.mjs';
 import { run } from './run.mjs';
 
-const soundFile = (name) => join(ROOT, 'assets/sounds', `${name}.ogg`);
+/** A story can bring its own recording of a sound: "sounds": { "files": { "meow": "audio/meow.wav" } } */
+const soundFile = (name, story, dir) => (story.sounds?.files?.[name] ? resolve(dir, story.sounds.files[name]) : join(ROOT, 'assets/sounds', `${name}.ogg`));
 
 /** Every effect of the story in video time: { name, at, gain, until? }. */
 export function listEffects(story, timing) {
@@ -29,10 +30,10 @@ export function listEffects(story, timing) {
 }
 
 /** Mixes the effects into one track, or returns null when there are none. */
-export async function effectsTrack(story, timing, build) {
+export async function effectsTrack(story, timing, build, dir) {
   const effects = listEffects(story, timing);
   if (!effects.length) return null;
-  for (const { name } of effects) if (!existsSync(soundFile(name))) throw new Error(`Sound effect not found: ${name}`);
+  for (const { name } of effects) if (!existsSync(soundFile(name, story, dir))) throw new Error(`Sound effect not found: ${name}`);
   const output = join(build, 'effects.wav');
   const chains = effects.map((s, i) => {
     // Sounds with an end repeat until then and fade in and out.
@@ -44,7 +45,7 @@ export async function effectsTrack(story, timing, build) {
   });
   await run(tool('ffmpeg'), [
     '-y', '-v', 'error',
-    ...effects.flatMap((s) => [...(s.until ? ['-stream_loop', '-1'] : []), '-i', soundFile(s.name)]),
+    ...effects.flatMap((s) => [...(s.until ? ['-stream_loop', '-1'] : []), '-i', soundFile(s.name, story, dir)]),
     '-filter_complex',
     `${chains.join(';')};${effects.map((_, i) => `[e${i}]`).join('')}amix=inputs=${effects.length}:normalize=0,` +
     `apad=whole_dur=${timing.duration},atrim=0:${timing.duration}[out]`,

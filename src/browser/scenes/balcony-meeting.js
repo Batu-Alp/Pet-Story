@@ -1,35 +1,36 @@
 // A small voice from below the balcony. A person comes out, leans over and finds the pet.
 import { blink, cruise, lerp, pulse, smooth } from '../math.js';
-import { P, n, stroke } from '../draw.js';
-import { BALCONY, RAIL, YARD, apartment } from '../backdrops/apartment.js';
+import { P, ellipse, n } from '../draw.js';
+import { BALCONY, RAIL, YARD, apartment, twinkle } from '../backdrops/apartment.js';
 import { catHeadPoint, drawCat } from '../characters/cat.js';
 import { drawPerson } from '../characters/person.js';
-import { heart, shadow } from './shared.js';
+import { burst, heart, shadow } from './shared.js';
 
 export const beats = ['settle', 'call', 'meow', 'name'];
 export const prepare = () => apartment();
 const CAT = P(1120, YARD + 10);
 
-const voice = (t, from, at) => {
-  const p = (t - from) / 0.9;
-  if (p <= 0 || p >= 1) return '';
-  return [-106, -80, -54].map((a) => {
-    const [c, s] = [Math.cos(((a - 50) * Math.PI) / 180), Math.sin(((a - 50) * Math.PI) / 180)];
-    const r = 62 + p * 30;
-    return stroke(`M${n(at.x + c * r)} ${n(at.y + s * r)}L${n(at.x + c * (r + 24))} ${n(at.y + s * (r + 24))}`, '#fff6e0', 7, `opacity="${n(1 - p)}"`);
-  }).join('');
-};
+/** Warm breath in the cold air. */
+const breath = (t, from, at) => [0, 1, 2].map((i) => {
+  const p = (t - from - i * 0.12) / 1.5;
+  return p <= 0 || p >= 1 ? '' : ellipse(at.x - p * (46 + i * 16), at.y - p * (30 + i * 12), 9 + p * 17, 7 + p * 13, `fill="#eef0ff" opacity="${n(0.42 * smooth(p, 0, 0.15) * (1 - p))}"`);
+}).join('');
 
 export function render({ t, duration, beat: b, cast, still }) {
   const head = cast.pet.headScale ?? 1;
   const calls = [b.call.at(0.15), b.meow.start];
   const mouth = Math.max(...calls.map((c, i) => pulse(t, c, c + 0.12, c + (i ? 0.75 : 0.35), c + (i ? 1 : 0.55))));
   const met = smooth(t, b.name.start - 0.2, b.name.at(0.35));
+  // It slips out from behind the parked car.
+  const go = [Math.max(0.6, b.call.start - 2.5), b.call.start - 0.25];
+  const left = (1 - cruise(t, ...go, 0.2)) * 330;
+  const seated = smooth(t, go[1] - 0.05, go[1] + 0.3);
   const cat = {
-    x: CAT.x, y: CAT.y, scale: 0.62, facing: -1, sit: 1, breath: Math.sin(t * 2.6), mouth,
-    lookX: lerp(0.25, 0, met), lookY: lerp(-0.95, 0.1, met), headTilt: lerp(-10, 7, met) - mouth * 7, headY: -mouth * 7, pupil: 1,
+    time: t,
+    x: CAT.x + left, y: CAT.y - Math.min(1, left / 200) * 14, scale: 0.62, facing: -1, sit: seated, travel: -left / 0.62, walk: pulse(t, go[0], go[0] + 0.12, go[1] - 0.25, go[1]), crouch: (1 - seated) * 0.25, breath: Math.sin(t * 2.6), mouth,
+    lookX: lerp(lerp(0.7, 0.25, seated), 0, met), lookY: lerp(-0.95 * seated, 0.1, met), headTilt: lerp(-10 * seated, 7, met) - mouth * 7, headY: -mouth * 7, pupil: 1,
     lid: Math.max(blink(t, 6), mouth * 0.55), ears: mouth * 0.25, happy: pulse(t, b.name.at(0.55), b.name.at(0.7), duration + 1, duration + 2),
-    tailUp: 0.12, tailCurl: 0.6, tailWave: t * 3, tailSwing: 0.4,
+    tailUp: lerp(0.6, 0.12, seated), tailCurl: 0.6, tailWave: t * 3, tailSwing: 0.4,
   };
   const out = [b.call.at(0.35), Math.max(b.call.end, b.call.at(0.35) + 1.3)];
   const walked = cruise(t, ...out, 0.2) * 100;
@@ -50,13 +51,15 @@ export function render({ t, duration, beat: b, cast, still }) {
     },
     layers: [
       { id: 'sky', depth: 0.45, svg: still.sky },
+      { id: 'stars', depth: 0.45, svg: twinkle(t) },
       { id: 'building', depth: 1, svg: still.building },
       { id: 'person', depth: 1, svg: seen > 0 ? `<g opacity="${n(seen)}">${person.body}${person.arm}</g>` : '' },
       { id: 'rail', depth: 1, svg: still.rail },
-      { id: 'cat', depth: 1, svg: shadow(CAT.x, CAT.y, 74) + drawCat(cat, cast.pet, 'pet') + calls.map((c) => voice(t, c, catHeadPoint(cat, 0, 0, head))).join('') + heart(t, b.name.at(0.6), catHeadPoint(cat, 60, -70, head)) },
+      { id: 'cat', depth: 1, svg: shadow(cat.x, cat.y, 74) + drawCat(cat, cast.pet, 'pet') + calls.map((c) => burst(t, c, catHeadPoint(cat, 0, 0, head), [-160, -135, -110], 58, 0.9) + breath(t, c + 0.1, catHeadPoint(cat, 70, 34, head))).join('') + heart(t, b.name.at(0.6), catHeadPoint(cat, 60, -70, head)) },
+      { id: 'car', depth: 1, svg: still.car },
       { id: 'light', depth: 1, svg: still.light },
     ],
   };
 }
 
-export const sounds = ({ beat: b }) => [{ name: 'meow-soft', at: b.call.at(0.15), gain: 0.22 }, { name: 'latch', at: b.call.at(0.35), gain: 0.35 }, { name: 'meow', at: b.meow.start, gain: 0.5 }];
+export const sounds = ({ beat: b }) => [{ name: 'meow-short', at: b.call.at(0.15), gain: 0.2 }, { name: 'latch', at: b.call.at(0.35), gain: 0.35 }, { name: 'meow-soft', at: b.meow.start, gain: 0.36 }];

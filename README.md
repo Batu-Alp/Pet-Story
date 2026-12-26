@@ -23,7 +23,8 @@ Add a story folder after `--` to use another story: `npm run render -- stories/m
 The `stories/` folder is ignored by git, so private stories and photos stay private.
 
 Each line in `story.json` stays on screen for `seconds`, or for its reading time if that is
-left out. `music.file` is looped or cut to fit the video. `"sounds": false` turns sound effects off.
+left out. `music.file` is looped or cut to fit the video. `"sounds": false` turns sound effects off,
+and `"sounds": { "files": { "meow": "audio/meow.wav" } }` swaps in your own recording (`meow`, `meow-soft`, `meow-short`).
 
 ## Scenes
 

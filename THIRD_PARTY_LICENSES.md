@@ -46,8 +46,8 @@ All in `assets/sounds`, trimmed, filtered and levelled for this project.
 
 | Files | Source | Author | Licence |
 |---|---|---|---|
-| `meow` | [Meow of a Siamese cat](https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav) | freemaster2 | CC0 1.0 |
-| `meow-soft`, `meow-short` | [Maullido de gata hembra joven](https://commons.wikimedia.org/wiki/File:Maullido_de_gata_hembra_joven.ogg) | George Miquilena | CC0 1.0 |
+| `meow` | [meow-1.wav](https://freesound.org/people/nathan-osman/sounds/686775/) | nathan-osman | CC0 1.0 |
+| `meow-soft`, `meow-short` | [Kitten mewing / young baby cat meowing](https://freesound.org/people/XxTamisxx/sounds/735643/) | XxTamisxx | CC0 1.0 |
 | `purr` | [Purr (10 sec loopable)](https://commons.wikimedia.org/wiki/File:Purr_(10_sec_loopable).ogg) | Insanejeff at English Wikipedia | Public domain, released by the author |
 | `crunch-1` to `crunch-3` | [7 Eating Crunches](https://opengameart.org/content/7-eating-crunches) | StarNinjas | CC0 1.0 |
 | `step`, `leaves` | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | CC0 1.0 |

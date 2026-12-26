@@ -120,7 +120,7 @@ export async function prepare(project, { log = () => {} } = {}) {
   const timing = buildTiming(story, durations);
   const narration = await narrationTrack(timing, files, build);
   const music = await musicTrack(story.music, dir, timing, build, Boolean(narration));
-  const effects = await effectsTrack(story, timing, build);
+  const effects = await effectsTrack(story, timing, build, dir);
   const tracks = [narration, music, effects].filter(Boolean);
   await run(tool('ffmpeg'), [
     '-y', '-v', 'error',

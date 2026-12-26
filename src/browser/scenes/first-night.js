@@ -38,6 +38,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   const crouch = pulse(t, m.leap[0] - 0.32, m.leap[0] - 0.04, m.leap[0], m.leap[0] + 0.12) + pulse(t, m.leap[1] - 0.06, m.leap[1] + 0.02, m.leap[1] + 0.08, m.leap[1] + 0.32);
   const settled = smooth(t, m.lie[1], m.lie[1] + 0.6);
   const cat = {
+    time: t,
     x: 2080 - moved - leap * 228 - lie * 12, y: jump(leap, FLOOR + 16, SEAT + 4, 120), scale: 0.95, facing: -1,
     travel: moved / 0.95, walk: pulse(t, m.walk[0], m.walk[0] + 0.1, m.walk[1] - 0.3, m.walk[1]),
     crouch: clamp(crouch) * 0.7, loaf: lie, breath: Math.sin(t * 1.9), headY: settled * 13, headTilt: settled * 8 - leap * (1 - leap) * 40,

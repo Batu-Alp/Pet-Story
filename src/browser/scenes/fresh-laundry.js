@@ -4,7 +4,7 @@ import { INK, P, box, curve, group, n, path, stroke, wobble } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, pictures, plant, room, rug, windowFrame, windowView } from '../backdrops/room.js';
 import { catHeadPoint, drawCat } from '../characters/cat.js';
-import { heart, jump, shadow } from './shared.js';
+import { cozy, heart, jump, landing, shadow } from './shared.js';
 
 export const beats = ['ironed', 'nap'];
 const BOARD = 640;
@@ -39,24 +39,26 @@ function pile(press) {
 
 export function times(b) {
   const land = Math.max(b.nap.at(0.3), b.nap.start + 0.7);
-  return { walk: [0.1, Math.max(b.ironed.at(0.6), 2)], leap: [land - 0.62, land], lie: [land + 0.45, land + 1.1] };
+  return { walk: [0.1, Math.max(b.ironed.at(0.6), 2)], leap: [land - 0.62, land], knead: [land + 0.3, land + 1.7], lie: [land + 1.75, land + 2.35] };
 }
 
-export function render({ t, duration, beat: b, cast, still }) {
+function draw({ t, duration, beat: b, cast, still }) {
   const m = times(b);
   const moved = cruise(t, ...m.walk, 0.16) * 860;
   const leap = clamp((t - m.leap[0]) / (m.leap[1] - m.leap[0]));
   const bounce = t > m.leap[1] ? Math.sin((t - m.leap[1]) * 15) * 0.25 * Math.exp(-(t - m.leap[1]) * 4) : 0;
   const press = smooth(t, m.leap[1] - 0.03, m.leap[1] + 0.14) * 0.9 + bounce;
-  const { art, top } = pile(press);
+  const { art, top } = pile(press + pulse(t, m.knead[0], m.knead[0] + 0.15, m.knead[1] - 0.15, m.knead[1]) * Math.sin(t * 16) * 0.05);
   const lie = smooth(t, ...m.lie);
+  const knead = pulse(t, m.knead[0], m.knead[0] + 0.15, m.knead[1] - 0.15, m.knead[1]);
   const cosy = smooth(t, m.lie[1], m.lie[1] + 0.6);
-  const crouch = pulse(t, m.leap[0] - 0.36, m.leap[0] - 0.05, m.leap[0], m.leap[0] + 0.12) + pulse(t, m.leap[1] - 0.05, m.leap[1] + 0.03, m.leap[1] + 0.12, m.lie[0]);
+  const crouch = pulse(t, m.leap[0] - 0.36, m.leap[0] - 0.05, m.leap[0], m.leap[0] + 0.12) + pulse(t, m.leap[1] - 0.05, m.leap[1] + 0.03, m.leap[1] + 0.12, m.leap[1] + 0.4);
   const wish = pulse(t, m.walk[1] - 0.2, m.walk[1] + 0.2, m.leap[0] - 0.1, m.leap[0] + 0.1);
   const cat = {
-    x: -160 + moved + leap * (PILE - 712), y: jump(leap, Y + 6, (t < m.leap[1] ? BOARD - 141 : top) + 12, 90), scale: 1.05, travel: moved / 1.05, walk: pulse(t, m.walk[0], m.walk[0] + 0.1, m.walk[1] - 0.3, m.walk[1]),
-    crouch: clamp(crouch) * 0.75, loaf: lie, breath: Math.sin(t * 2), headY: cosy * 8, headTilt: wish * Math.sin(t * 3) * 5 + cosy * 7, lookX: lerp(0.8, 0.15, lie), lookY: -wish * 0.9,
-    pupil: lerp(0.65, 1, wish), happy: cosy, lid: Math.max(blink(t, 19), lie * 0.4), tailUp: lerp(0.7, 0.05, lie), tailCurl: lerp(0.4, 0.9, lie), tailWave: t * 2.4, tailSwing: 0.3,
+    time: t,
+    x: -160 + moved + leap * (PILE - 712), y: jump(leap, Y + 6, (t < m.leap[1] ? BOARD - 141 : top) + 12, 90), scale: 1.05, leap: leap < 1 ? leap : 0, squash: landing(t, m.leap[1]) * 0.9, knead, travel: moved / 1.05, walk: pulse(t, m.walk[0], m.walk[0] + 0.1, m.walk[1] - 0.3, m.walk[1]),
+    crouch: clamp(crouch) * 0.75, loaf: lie, breath: Math.sin(t * 2), headY: cosy * 8, headTilt: wish * Math.sin(t * 3) * 5 + cosy * 7, lookX: lerp(0.8, 0.15, lie), lookY: -wish * 0.9 + knead * 0.7,
+    pupil: lerp(0.65, 1, wish), happy: Math.max(cosy, knead), lid: Math.max(blink(t, 19), lie * 0.4), tailUp: lerp(0.7, 0.05, lie), tailCurl: lerp(0.4, 0.9, lie), tailWave: t * 2.4, tailSwing: 0.3,
   };
   const hairs = Array.from({ length: 9 }, (_, i) => {
     const age = t - m.lie[0] - i * 0.12;
@@ -72,6 +74,8 @@ export function render({ t, duration, beat: b, cast, still }) {
     ],
   };
 }
+
+export const render = cozy(draw, { sun: [420, 120, 380, 300] });
 
 export const sounds = ({ beat: b, duration }) => {
   const m = times(b);

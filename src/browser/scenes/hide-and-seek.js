@@ -4,7 +4,7 @@ import { P, n, stroke } from '../draw.js';
 import { FLOOR, curtains, pictures, plant, room, rug, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
 import { catHeadPoint, drawCat } from '../characters/cat.js';
 import { drawPerson } from '../characters/person.js';
-import { heart, shadow } from './shared.js';
+import { cozy, heart, shadow } from './shared.js';
 
 export const beats = ['hide', 'bite', 'love'];
 const SOFA = 640;
@@ -18,9 +18,11 @@ export const prepare = () => ({
   sofa: sofa(SOFA, COLOR) + sofaArms(SOFA, COLOR),
 });
 
-export function render({ t, duration, beat: b, cast, still }) {
+function draw({ t, duration, beat: b, cast, still }) {
   const go = [b.bite.start - 0.75, Math.max(b.bite.at(0.2), b.bite.start + 0.6)];
   const peek = pulse(t, b.hide.at(0.1), b.hide.at(0.2), b.hide.at(0.36), b.hide.at(0.42)) * 116 + pulse(t, b.hide.at(0.62), b.hide.at(0.74), duration + 1, duration + 2) * 116;
+  // The wiggle before the pounce.
+  const wiggle = pulse(t, go[0] - 0.9, go[0] - 0.7, go[0] - 0.1, go[0]);
   const run = cruise(t, ...go, 0.2) * (NEAR - 868);
   const fight = pulse(t, go[1] - 0.1, go[1] + 0.15, b.love.start - 0.2, b.love.start + 0.15);
   const love = smooth(t, b.love.at(0.15), b.love.at(0.45));
@@ -32,7 +34,8 @@ export function render({ t, duration, beat: b, cast, still }) {
   const offered = P(PERSON - 142, Y - 134);
   const jerk = bite * Math.sin(t * 38) * 3 + slap * 9;
   const cat = {
-    x: 752 + peek + run, y: lerp(FLOOR - 16, Y, smooth(t, go[0], go[0] + 0.5)), scale: 1.08, travel: (peek + run) / 1.08, walk: pulse(t, go[0], go[0] + 0.12, go[1] - 0.25, go[1]),
+    time: t,
+    x: 752 + peek + run + wiggle * Math.sin(t * 25) * 5, squash: wiggle * 0.45 + slap * 0.2, y: lerp(FLOOR - 16, Y, smooth(t, go[0], go[0] + 0.5)), scale: 1.08, travel: (peek + run) / 1.08, walk: pulse(t, go[0], go[0] + 0.12, go[1] - 0.25, go[1]),
     crouch: lerp(0.65, 0.1, smooth(t, go[0], go[1])) + fight * 0.15, breath: Math.sin(t * 2.6), paw: P((offered.x - 34 - NEAR) / 1.08, -112), pawReach: slap,
     headX: bite * 34 + love * (10 + Math.sin(t * 2.3) * 5), headY: bite * 8 - love * 4, headTilt: bite * (10 + Math.sin(t * 24) * 4) + love * (8 + Math.sin(t * 2.3) * 7) + (1 - smooth(t, go[0], go[1])) * 7 * Math.sin(t * 1.7),
     lookX: lerp(0.75, 0.5, love), lookY: -0.2 * fight, ears: fight * 0.6 + (1 - smooth(t, go[0], go[1])) * 0.2, lid: Math.max(blink(t, 25), bite * 0.4), pupil: 1, happy: love, mouth: Math.max(0, bite * 0.8),
@@ -65,6 +68,8 @@ export function render({ t, duration, beat: b, cast, still }) {
   };
 }
 
+export const render = cozy(draw, { sun: [440, 130, 400, 300] });
+
 export const sounds = ({ beat: b, duration }) => [
-  { name: 'step', at: 0.6, gain: 0.3 }, { name: 'step', at: 1.3, gain: 0.3 }, { name: 'meow-short', at: Math.max(b.bite.at(0.2), b.bite.start + 0.6) + 0.1, gain: 0.32 }, { name: 'land-soft', at: b.bite.at(0.6), gain: 0.4 }, { name: 'purr', at: b.love.at(0.25), gain: 0.33, until: duration },
+  { name: 'step', at: 0.6, gain: 0.3 }, { name: 'step', at: 1.3, gain: 0.3 }, { name: 'meow-short', at: Math.max(b.bite.at(0.2), b.bite.start + 0.6) + 0.1, gain: 0.22 }, { name: 'land-soft', at: b.bite.at(0.6), gain: 0.4 }, { name: 'purr', at: b.love.at(0.25), gain: 0.33, until: duration },
 ];

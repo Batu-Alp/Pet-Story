@@ -1,10 +1,10 @@
 // Curled up on a blanket at night, fast asleep.
 import { hash, smooth, lerp } from '../math.js';
-import { INK, P, curve, group, n, path, stroke } from '../draw.js';
+import { INK, P, box, curve, ellipse, group, n, path, stroke, wobble } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, night, pictures, plant, room, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
 import { drawCurledCat } from '../characters/cat.js';
-import { shadow } from './shared.js';
+import { cozy, shadow } from './shared.js';
 
 export const beats = ['asleep'];
 const X = 960;
@@ -29,17 +29,38 @@ const zzz = (t, x, y) => [0, 1, 2].map((i) => {
   return group(stroke('M-13 -15H13L-13 15H13', INK, 12) + stroke('M-13 -15H13L-13 15H13', '#fff6e0', 6), `translate(${n(x + p * 74 + Math.sin(p * 9) * 9)} ${n(y - p * 130)}) scale(${n(s)}) rotate(${n(-8 + p * 14)})`, `opacity="${n(smooth(p, 0, 0.15) * (1 - smooth(p, 0.7, 1)))}"`);
 }).join('');
 
-export function render({ t, duration, cast, still }) {
+/** What it dreams of; each picture gives way to the next. */
+const DREAMS = {
+  bread: () => shape(curve([P(-52, 22), P(-54, -4), P(-34, -24), P(0, -29), P(36, -24), P(54, -4), P(50, 22), P(0, 26)], true, 0.8), '#c9843f', 5) + stroke('M-26 6q3 -16 16 -22M2 5q3 -17 16 -23M28 6q2 -14 13 -18', '#f7e2b4', 6),
+  thread: () => stroke('M20 26Q54 40 66 12T92 20', '#d0584a', 5) + shape(box(-24, -26, 48, 52, 3, 1), '#d0584a', 4.5) + stroke('M-20 -12L20 -18M-20 2L20 -4M-20 16L20 10', '#fff', 3.5, 'opacity=".4"') + shape(box(-32, -36, 64, 14, 4, 1), '#ecd0a0', 4.5) + shape(box(-32, 24, 64, 14, 5, 1), '#ecd0a0', 4.5),
+  box: () => shape(wobble([P(-46, -22), P(46, -22), P(42, 32), P(-42, 32)], 5, 1.5), '#c99560', 5) + shape(wobble([P(-46, -22), P(0, -22), P(-14, -42), P(-64, -38)], 6, 1.5), '#dcae78', 4.5) + shape(wobble([P(46, -22), P(0, -22), P(14, -42), P(64, -38)], 7, 1.5), '#dcae78', 4.5),
+};
+function dream(t, at, to, list, end) {
+  const open = smooth(t, 1.1, 1.9);
+  if (!open) return '';
+  const puff = (x, y, r) => ellipse(x, y, r, r * 0.86, `fill="#fffaf0" stroke="${INK}" stroke-width="4.5"`);
+  const trail = [0.2, 0.45].map((k, i) => (smooth(t, 0.7 + i * 0.25, 1 + i * 0.25) ? puff(lerp(at.x, to.x, k), lerp(at.y, to.y, k) + Math.sin(t * 2 + i) * 3, (8 + i * 6) * smooth(t, 0.7 + i * 0.25, 1 + i * 0.25)) : '')).join('');
+  const every = (end - 1.7) / list.length;
+  const i = Math.min(list.length - 1, Math.max(0, Math.floor((t - 1.7) / every)));
+  const p = (t - 1.7) / every - i;
+  const s = smooth(p, 0, 0.16) * (1 - smooth(p, 0.86, 1));
+  const cloud = curve([P(-104, 8), P(-92, -42), P(-46, -58), P(-8, -76), P(44, -62), P(92, -46), P(108, 2), P(88, 46), P(38, 62), P(-10, 70), P(-58, 58), P(-94, 44)], true, 1.15);
+  return trail + group(path(cloud, `fill="#fffaf0" stroke="${INK}" stroke-width="5"`) + group(DREAMS[list[i]](), `translate(0 ${n(Math.sin(t * 2) * 4)}) rotate(${n(Math.sin(t * 1.6) * 6)}) scale(${n(s)})`), `translate(${to.x} ${n(to.y + Math.sin(t * 1.3) * 5)}) scale(${n(open)})`);
+}
+
+function draw({ t, duration, cast, config, still }) {
   const close = smooth(t, 0, duration);
   return {
     camera: { x: lerp(960, 985, close), y: lerp(560, 640, close), zoom: lerp(1.3, 1.95, close) },
     layers: [
       { id: 'room', depth: 1, svg: still.room },
-      { id: 'actors', depth: 1, svg: shadow(X, SEAT + 6, 150, 0.25) + drawCurledCat({ x: X, y: SEAT + 8, scale: 1.15, breath: Math.sin(t * 1.7) }, cast.pet, 'pet') },
+      { id: 'actors', depth: 1, svg: shadow(X, SEAT + 6, 150, 0.25) + drawCurledCat({ x: X, y: SEAT + 8, scale: 1.15, breath: Math.sin(t * 1.7), time: t }, cast.pet, 'pet') },
       { id: 'light', depth: 1, svg: still.light },
-      { id: 'zzz', depth: 1, svg: zzz(t, X + 130, SEAT - 150) },
+      { id: 'zzz', depth: 1, svg: zzz(t, X - 60, SEAT - 150) + dream(t, P(X + 130, SEAT - 130), P(X + 292, SEAT - 216), config.dreams ?? ['bread', 'thread', 'box'], duration) },
     ],
   };
 }
+
+export const render = cozy(draw, { sun: [740, 90, 440, 280], color: '#b9c4ff', near: 'right' });
 
 export const sounds = ({ duration }) => [{ name: 'purr', at: 0.4, gain: 0.33, until: duration }];

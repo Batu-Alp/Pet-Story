@@ -48,6 +48,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   const squash = pulse(t, m.leap[0] - 0.35, m.leap[0] - 0.05, m.leap[0], m.leap[0] + 0.1);
   const pop = pulse(t, m.leap[1], m.leap[1] + 0.1, m.leap[1] + 0.35, m.leap[1] + 0.75);
   const cat = {
+    time: t,
     x: -210 + first + second + leap * (BOX - 1030 - 20), y: jump(leap, Y + 14, Y - 14, 210) + pop * 70, scale: 1.05,
     travel: (first + second) / 1.05, walk, crouch: squash * 0.8 + sniff * 0.35, sit: inside,
     headX: sniff * 22, headY: sniff * 44, headTilt: Math.sin(t * 13) * 9 * no + joy * Math.sin(t * 1.9) * 8, lookX: lerp(0.6, 0.1, Math.max(joy, no)), lookY: sniff * 0.7 - squash * 0.3,
