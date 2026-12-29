@@ -1,7 +1,7 @@
 {
   "name": "pet-story",
   "version": "0.1.0",
-  "description": "Turn a pet's life story and a few photos into a narrated, illustrated animation video.",
+  "description": "Turn a pet's life story and a few photos into an illustrated animation video.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -12,6 +12,7 @@
     "voices": "node src/cli/voice-samples.mjs",
     "preview": "node src/cli/preview.mjs",
     "render": "node src/cli/render.mjs",
+    "character": "node src/cli/character.mjs",
     "still": "node src/cli/still.mjs",
     "test": "node --test"
   },
