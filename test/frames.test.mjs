@@ -8,6 +8,7 @@ import { openProject } from '../src/lib/project.mjs';
 
 const MOMENTS = { // every scene
   'examples/tarcin': [0.5, 7.3, 22.4, 37, 49, 55, 66, 79.5, 91.6, 96, 106, 114.6, 118],
+  'examples/hazel': [3, 9, 13, 16.5, 24, 31, 40, 47, 52, 55, 58, 62, 70, 78, 86, 92],
   'test/scenes': [3, 9.5, 14, 22, 29, 34, 42, 50, 56, 61, 68, 73, 77, 84],
 };
 

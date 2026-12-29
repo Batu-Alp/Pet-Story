@@ -3,7 +3,7 @@ import { blink, clamp, cruise, lerp, pulse, smooth } from '../math.js';
 import { INK, P, group, path, wobble } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, door, pictures, plant, room, rug, shelf } from '../backdrops/room.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { carton, wobbleAt } from './box.js';
 import { burst, cozy, heart, jump, landing, shadow } from './shared.js';
@@ -59,7 +59,7 @@ function draw({ t, duration, beat: b, cast, still }) {
   const top = Y - 150 * HOLD;
   const clip = `<clipPath id="in-parcel"><rect x="-300" y="-400" width="2600" height="${top + 400}"/><rect x="${BOX - 172 * HOLD}" y="${top - 40}" width="${344 * HOLD}" height="152"/></clipPath>`;
   const part = (which) => group(carton(which, turn, 0, 0, open > 0.5), `translate(${bx} ${by}) scale(${HOLD})`);
-  const animal = drawCat(cat, cast.pet, 'pet');
+  const animal = drawPet(cat, cast.pet);
   const near = smooth(t, m.down[0], m.leap[1] + 0.4);
   return {
     camera: { x: lerp(820, 1010, near), y: lerp(580, 640, near), zoom: lerp(1.16, 1.4, near) + 0.03 * smooth(t, m.leap[1], duration) },
@@ -69,7 +69,7 @@ function draw({ t, duration, beat: b, cast, still }) {
         id: 'actors', depth: 1,
         svg: shadow(px, Y, 96) + shadow(bx, Y + 6, 176 * lerp(0.5, 1, lower)) + (boxed ? '' : shadow(cat.x, Y + 12, 116 * (1 - leap))) + person.body + part('back') +
           (boxed ? clip + group(animal, '', 'clip-path="url(#in-parcel)"') + part('front') : part('front') + (open < 1 ? lids(bx, by, open) : '')) + person.arm + (boxed ? '' : animal) +
-          burst(t, m.leap[1] + 1.3, catHeadPoint(cat, 0, -10), [-150, -120, -90, -60, -30], 84, 0.5) + heart(t, m.leap[1] + 1.8, catHeadPoint(cat, 70, -80)),
+          burst(t, m.leap[1] + 1.3, petHeadPoint(cat, cast.pet, 0, -10), [-150, -120, -90, -60, -30], 84, 0.5) + heart(t, m.leap[1] + 1.8, petHeadPoint(cat, cast.pet, 70, -80)),
       },
     ],
   };

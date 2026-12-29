@@ -3,7 +3,7 @@ import { hash, smooth, lerp } from '../math.js';
 import { INK, P, box, curve, ellipse, group, n, path, stroke, wobble } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, night, pictures, plant, room, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
-import { drawCurledCat } from '../characters/cat.js';
+import { drawCurledPet } from '../characters/pet.js';
 import { cozy, shadow } from './shared.js';
 
 export const beats = ['asleep'];
@@ -33,6 +33,8 @@ const zzz = (t, x, y) => [0, 1, 2].map((i) => {
 const DREAMS = {
   bread: () => shape(curve([P(-52, 22), P(-54, -4), P(-34, -24), P(0, -29), P(36, -24), P(54, -4), P(50, 22), P(0, 26)], true, 0.8), '#c9843f', 5) + stroke('M-26 6q3 -16 16 -22M2 5q3 -17 16 -23M28 6q2 -14 13 -18', '#f7e2b4', 6),
   thread: () => stroke('M20 26Q54 40 66 12T92 20', '#d0584a', 5) + shape(box(-24, -26, 48, 52, 3, 1), '#d0584a', 4.5) + stroke('M-20 -12L20 -18M-20 2L20 -4M-20 16L20 10', '#fff', 3.5, 'opacity=".4"') + shape(box(-32, -36, 64, 14, 4, 1), '#ecd0a0', 4.5) + shape(box(-32, 24, 64, 14, 5, 1), '#ecd0a0', 4.5),
+  ball: () => ellipse(0, 0, 36, 36, `fill="#e5605a" stroke="${INK}" stroke-width="5"`) + stroke('M-27 -17Q0 0 -27 19M27 -17Q0 0 27 19', '#fffaf0', 6),
+  bone: () => shape('M-34 -9C-40 -30 -66 -26 -62 -8C-74 0 -66 22 -48 16C-42 14 -38 11 -34 9H34C38 11 42 14 48 16C66 22 74 0 62 -8C66 -26 40 -30 34 -9Z', '#fff3dc', 5),
   box: () => shape(wobble([P(-46, -22), P(46, -22), P(42, 32), P(-42, 32)], 5, 1.5), '#c99560', 5) + shape(wobble([P(-46, -22), P(0, -22), P(-14, -42), P(-64, -38)], 6, 1.5), '#dcae78', 4.5) + shape(wobble([P(46, -22), P(0, -22), P(14, -42), P(64, -38)], 7, 1.5), '#dcae78', 4.5),
 };
 function dream(t, at, to, list, end) {
@@ -54,9 +56,9 @@ function draw({ t, duration, cast, config, still }) {
     camera: { x: lerp(960, 985, close), y: lerp(560, 640, close), zoom: lerp(1.3, 1.95, close) },
     layers: [
       { id: 'room', depth: 1, svg: still.room },
-      { id: 'actors', depth: 1, svg: shadow(X, SEAT + 6, 150, 0.25) + drawCurledCat({ x: X, y: SEAT + 8, scale: 1.15, breath: Math.sin(t * 1.7), time: t }, cast.pet, 'pet') },
+      { id: 'actors', depth: 1, svg: shadow(X, SEAT + 6, 150, 0.25) + drawCurledPet({ x: X, y: SEAT + 8, scale: 1.15, breath: Math.sin(t * 1.7), time: t }, cast.pet) },
       { id: 'light', depth: 1, svg: still.light },
-      { id: 'zzz', depth: 1, svg: zzz(t, X - 60, SEAT - 150) + dream(t, P(X + 130, SEAT - 130), P(X + 292, SEAT - 216), config.dreams ?? ['bread', 'thread', 'box'], duration) },
+      { id: 'zzz', depth: 1, svg: zzz(t, X - 60, SEAT - 150) + dream(t, P(X + 130, SEAT - 130), P(X + 292, SEAT - 216), config.dreams ?? (cast.pet.type === 'dog' ? ['ball', 'bone', 'box'] : ['bread', 'thread', 'box']), duration) },
     ],
   };
 }

@@ -2,7 +2,7 @@
 import { blink, cruise, lerp, pulse, smooth } from '../math.js';
 import { P, ellipse, n } from '../draw.js';
 import { BALCONY, RAIL, YARD, apartment, twinkle } from '../backdrops/apartment.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { burst, heart, shadow } from './shared.js';
 
@@ -17,7 +17,6 @@ const breath = (t, from, at) => [0, 1, 2].map((i) => {
 }).join('');
 
 export function render({ t, duration, beat: b, cast, still }) {
-  const head = cast.pet.headScale ?? 1;
   const calls = [b.call.at(0.15), b.meow.start];
   const mouth = Math.max(...calls.map((c, i) => pulse(t, c, c + 0.12, c + (i ? 0.75 : 0.35), c + (i ? 1 : 0.55))));
   const met = smooth(t, b.name.start - 0.2, b.name.at(0.35));
@@ -55,7 +54,7 @@ export function render({ t, duration, beat: b, cast, still }) {
       { id: 'building', depth: 1, svg: still.building },
       { id: 'person', depth: 1, svg: seen > 0 ? `<g opacity="${n(seen)}">${person.body}${person.arm}</g>` : '' },
       { id: 'rail', depth: 1, svg: still.rail },
-      { id: 'cat', depth: 1, svg: shadow(cat.x, cat.y, 74) + drawCat(cat, cast.pet, 'pet') + calls.map((c) => burst(t, c, catHeadPoint(cat, 0, 0, head), [-160, -135, -110], 58, 0.9) + breath(t, c + 0.1, catHeadPoint(cat, 70, 34, head))).join('') + heart(t, b.name.at(0.6), catHeadPoint(cat, 60, -70, head)) },
+      { id: 'cat', depth: 1, svg: shadow(cat.x, cat.y, 74) + drawPet(cat, cast.pet) + calls.map((c) => burst(t, c, petHeadPoint(cat, cast.pet, 0, 0), [-160, -135, -110], 58, 0.9) + breath(t, c + 0.1, petHeadPoint(cat, cast.pet, 70, 34))).join('') + heart(t, b.name.at(0.6), petHeadPoint(cat, cast.pet, 60, -70)) },
       { id: 'car', depth: 1, svg: still.car },
       { id: 'light', depth: 1, svg: still.light },
     ],

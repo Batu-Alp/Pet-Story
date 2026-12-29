@@ -3,7 +3,7 @@ import { blink, clamp, cruise, hash, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, curve, group, n, path, stroke, wobble } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, pictures, plant, room, rug, windowFrame, windowView } from '../backdrops/room.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { cozy, heart, jump, landing, shadow } from './shared.js';
 
 export const beats = ['ironed', 'nap'];
@@ -70,7 +70,7 @@ function draw({ t, duration, beat: b, cast, still }) {
     camera: { x: lerp(900, 1100, near), y: lerp(610, 560, near), zoom: lerp(1.14, 1.5, near) + 0.03 * smooth(t, m.lie[1], duration) },
     layers: [
       { id: 'room', depth: 1, svg: still.room },
-      { id: 'actors', depth: 1, svg: (leap < 1 ? shadow(cat.x, Y + 8, 122 * (1 - leap)) : '') + art + drawCat(cat, cast.pet, 'pet') + group(hairs) + heart(t, m.lie[1] + 0.4, catHeadPoint(cat, 60, -80)) },
+      { id: 'actors', depth: 1, svg: (leap < 1 ? shadow(cat.x, Y + 8, 122 * (1 - leap)) : '') + art + drawPet(cat, cast.pet) + group(hairs) + heart(t, m.lie[1] + 0.4, petHeadPoint(cat, cast.pet, 60, -80)) },
     ],
   };
 }

@@ -3,7 +3,7 @@ import { blink, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, curve, group, n, path, stroke } from '../draw.js';
 import { leaf, shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, floorLamp, plant, room, shelf, windowFrame, windowView } from '../backdrops/room.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { heart, over, shadow } from './shared.js';
 
@@ -48,7 +48,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   const px = 690;
   const glass = P(px + 74, SEAT - 92 - pulse(t, b.window.at(0.3), b.window.at(0.5), b.window.at(0.7), b.window.at(0.9)) * 14);
   const lap = P(px + 90, SEAT - 40);
-  const petting = catHeadPoint(cat, 20 + Math.sin(t * 2) * 9, -66);
+  const petting = petHeadPoint(cat, cast.pet, 20 + Math.sin(t * 2) * 9, -66);
   const person = drawPerson({
     x: px, y: FLOOR + 14, scale: 0.96, seat: 1, indoor: true, hand: over(lap, petting, love, 34, 0), farHand: glass, reach: 1, breath: Math.sin(t * 1.6),
     lookX: lerp(0.2, 0.9, love), lookY: lerp(-0.4, 0.35, love), lid: blink(t, 41, 3.4), smile: lerp(0.7, 1, love), headTilt: love * 7,
@@ -60,7 +60,7 @@ export function render({ t, duration, beat: b, cast, still }) {
       { id: 'room', depth: 1, svg: still.room },
       { id: 'outside', depth: 1, svg: outside(t, b) },
       { id: 'frame', depth: 1, svg: still.frame },
-      { id: 'actors', depth: 1, svg: person.body + tea(glass.x + 10, glass.y - 4, t) + drawCat(cat, cast.pet, 'pet') + person.arm + heart(t, b.together.at(0.5), catHeadPoint(cat, 30, -100)) },
+      { id: 'actors', depth: 1, svg: person.body + tea(glass.x + 10, glass.y - 4, t) + drawPet(cat, cast.pet) + person.arm + heart(t, b.together.at(0.5), petHeadPoint(cat, cast.pet, 30, -100)) },
     ],
   };
 }

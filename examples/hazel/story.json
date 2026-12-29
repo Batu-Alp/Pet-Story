@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "language": "en",
+  "title": "Hazel",
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "characters": {
+    "hazel": {
+      "type": "dog",
+      "coat": {
+        "base": "#cf8a55",
+        "shade": "#a9683d"
+      },
+      "markings": {
+        "cheeks": "#f8ead2",
+        "muzzle": "#f8ead2",
+        "brows": "#f8ead2",
+        "bib": "#f8ead2",
+        "belly": "#f8ead2",
+        "toes": "#f8ead2",
+        "tailTip": "#f8ead2"
+      },
+      "eyes": "#6b4226",
+      "nose": "#3a2a2c",
+      "ears": {
+        "shape": "pricked",
+        "inner": "#eec3a4",
+        "size": 0.92
+      },
+      "tail": {
+        "shape": "curled"
+      },
+      "collar": "#4d8f93"
+    },
+    "sam": {
+      "type": "person",
+      "skin": "#d9a27a",
+      "hair": "#3b2a2c",
+      "hairStyle": "short",
+      "coat": "#c98a3c",
+      "hat": "#4d6b8f",
+      "scarf": "#f6e3bd",
+      "trousers": "#4a5468",
+      "boots": "#6f4a3a",
+      "sweater": "#7d6a94",
+      "slippers": "#4d6b8f"
+    }
+  },
+  "scenes": [
+    {
+      "id": "shelter",
+      "type": "shelter-meeting",
+      "cast": {
+        "pet": "hazel",
+        "person": "sam"
+      },
+      "leadIn": 1,
+      "pause": 0.5,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "shelter-1",
+          "beat": "wait",
+          "seconds": 3.4,
+          "text": "Hazel had been waiting a long time."
+        },
+        {
+          "id": "shelter-2",
+          "beat": "look",
+          "seconds": 3.2,
+          "text": "Many people walked past."
+        },
+        {
+          "id": "shelter-3",
+          "beat": "look",
+          "seconds": 2.6,
+          "text": "Then one stopped."
+        },
+        {
+          "id": "shelter-4",
+          "beat": "choose",
+          "seconds": 3.6,
+          "text": "And the gate opened."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "type": "coming-home",
+      "cast": {
+        "pet": "hazel",
+        "person": "sam"
+      },
+      "leadIn": 1,
+      "pause": 0.5,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "home-1",
+          "beat": "arrive",
+          "seconds": 3,
+          "text": "A new home…"
+        },
+        {
+          "id": "home-2",
+          "beat": "open",
+          "seconds": 2.8,
+          "text": "…with new smells."
+        },
+        {
+          "id": "home-3",
+          "beat": "step",
+          "seconds": 3.4,
+          "text": "One careful step at a time."
+        }
+      ]
+    },
+    {
+      "id": "photo-1",
+      "type": "photos",
+      "photos": [
+        {
+          "file": "photos/window.jpg",
+          "ratio": 1.45
+        }
+      ],
+      "leadIn": 0.9,
+      "pause": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "id": "photo-1-1",
+          "beat": "show",
+          "seconds": 3.4,
+          "text": "Every morning, a look outside."
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "type": "first-night",
+      "cast": {
+        "pet": "hazel",
+        "person": "sam"
+      },
+      "leadIn": 1,
+      "pause": 0.5,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "night-1",
+          "beat": "quiet",
+          "seconds": 3,
+          "text": "One night, very quietly…"
+        },
+        {
+          "id": "night-2",
+          "beat": "jump",
+          "seconds": 2.6,
+          "text": "…Hazel jumped up."
+        },
+        {
+          "id": "night-3",
+          "beat": "curl",
+          "seconds": 3.6,
+          "text": "Now it was home."
+        }
+      ]
+    },
+    {
+      "id": "park",
+      "type": "fetch",
+      "cast": {
+        "pet": "hazel",
+        "person": "sam"
+      },
+      "leadIn": 1,
+      "pause": 0.5,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "park-1",
+          "beat": "ready",
+          "seconds": 3.2,
+          "text": "The best word of the day: ball!"
+        },
+        {
+          "id": "park-2",
+          "beat": "chase",
+          "seconds": 3.2,
+          "text": "Nobody runs faster."
+        },
+        {
+          "id": "park-3",
+          "beat": "back",
+          "seconds": 4.2,
+          "text": "Bringing it back is the best part."
+        }
+      ]
+    },
+    {
+      "id": "photo-2",
+      "type": "photos",
+      "photos": [
+        {
+          "file": "photos/yawning.jpg",
+          "ratio": 1.45
+        }
+      ],
+      "leadIn": 0.9,
+      "pause": 0.5,
+      "tail": 0.8,
+      "lines": [
+        {
+          "id": "photo-2-1",
+          "beat": "show",
+          "seconds": 3.4,
+          "text": "Adventures are tiring, too."
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "type": "parcel",
+      "cast": {
+        "pet": "hazel",
+        "person": "sam"
+      },
+      "leadIn": 1,
+      "pause": 0.5,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "box-1",
+          "beat": "arrive",
+          "seconds": 3,
+          "text": "A parcel came for Sam."
+        },
+        {
+          "id": "box-2",
+          "beat": "claim",
+          "seconds": 3.6,
+          "text": "The box is for Hazel."
+        }
+      ]
+    },
+    {
+      "id": "sleep",
+      "type": "asleep",
+      "cast": {
+        "pet": "hazel",
+        "person": "sam"
+      },
+      "leadIn": 1,
+      "pause": 0.5,
+      "tail": 1.6,
+      "lines": [
+        {
+          "id": "sleep-1",
+          "beat": "asleep",
+          "seconds": 5.2,
+          "text": "Good night, Hazel."
+        }
+      ]
+    },
+    {
+      "id": "ending",
+      "type": "drawn-to-photo",
+      "cast": {
+        "pet": "hazel"
+      },
+      "photo": {
+        "file": "photos/today.jpg",
+        "ratio": 1.4,
+        "facing": "right"
+      },
+      "leadIn": 0.9,
+      "pause": 0.5,
+      "tail": 2.4,
+      "lines": [
+        {
+          "id": "ending-1",
+          "beat": "drawn",
+          "seconds": 3,
+          "text": "This is Hazel…"
+        },
+        {
+          "id": "ending-2",
+          "beat": "real",
+          "seconds": 4.4,
+          "text": "…who waited for the right one."
+        }
+      ]
+    }
+  ],
+  "music": {
+    "file": "../../assets/music/vaporware.mp3",
+    "start": 0,
+    "fadeIn": 1.5,
+    "fadeOut": 3
+  }
+}

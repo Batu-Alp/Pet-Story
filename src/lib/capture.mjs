@@ -10,8 +10,8 @@ export async function openCapture(project) {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`${server.url}/src/browser/stage.html`);
-    await page.waitForSelector('html[data-ready=true]', { timeout: 20000 })
+    await page.goto(`${server.url}/src/browser/stage.html`, { timeout: 120000 }); // the first start can be slow
+    await page.waitForSelector('html[data-ready=true]', { timeout: 90000 })
       .catch(() => { throw new Error(`Stage did not load. ${errors.join('; ')}`); });
     const devtools = await page.context().newCDPSession(page);
     return async (t) => {

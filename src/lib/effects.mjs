@@ -9,6 +9,9 @@ import { run } from './run.mjs';
 /** A story can bring its own recording of a sound: "sounds": { "files": { "meow": "audio/meow.wav" } } */
 const soundFile = (name, story, dir) => (story.sounds?.files?.[name] ? resolve(dir, story.sounds.files[name]) : join(ROOT, 'assets/sounds', `${name}.ogg`));
 
+/** Scenes ask for a cat's voice; other animals answer in their own. null means silence. */
+const VOICES = { dog: { meow: 'bark', 'meow-soft': 'bark-soft', 'meow-short': 'bark-short', purr: null } };
+
 /** Every effect of the story in video time: { name, at, gain, until? }. */
 export function listEffects(story, timing) {
   if (story.sounds === false) return [];
@@ -18,7 +21,10 @@ export function listEffects(story, timing) {
     const kind = SCENES[config.type];
     if (!kind) throw new Error(`Unknown scene type: ${config.type}`);
     if (!kind.sounds || config.sounds === false) return [];
+    const voice = VOICES[story.characters?.[config.cast?.pet]?.type] ?? {};
     return kind.sounds({ beat: beatMap(kind.beats, scene), duration: scene.duration, config })
+      .map((s) => (s.name in voice ? { ...s, name: voice[s.name] } : s))
+      .filter((s) => s.name)
       .filter((s) => s.at >= 0 && s.at < scene.duration)
       .map((s) => ({
         ...s,

@@ -5,7 +5,7 @@ import { TAU, blink, clamp, cruise, hash, lerp, mix, pulse, smooth } from '../ma
 import { P, group } from '../draw.js';
 import { leaf } from '../backdrops/parts.js';
 import { STREET_GROUND, street } from '../backdrops/street.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { heart, shadow } from './shared.js';
 
@@ -63,7 +63,7 @@ function catAt(t, b, duration) {
   };
 }
 
-function personAt(t, b, cat) {
+function personAt(t, b, cat, cast) {
   const from = 2180;
   const to = 1318;
   const arrive = b.reach.at(0.24);
@@ -77,7 +77,7 @@ function personAt(t, b, cat) {
   // Offered palm first; later the hand rests on the cat's head and strokes it.
   const offered = P(1188, STREET_GROUND - 146 + Math.sin(t * 1.9) * 1.5);
   const s = (Math.sin((t - b.bond.at(0.12)) * 2.3) + 1) / 2;
-  const onHead = catHeadPoint(cat, lerp(8, 36, s), lerp(-56, -46, s));
+  const onHead = petHeadPoint(cat, cast.pet, lerp(8, 36, s), lerp(-56, -46, s));
   // Travel in an arc above the face, not across the eyes.
   const hand = mix(offered, onHead, love);
   hand.y -= Math.sin(love * Math.PI) * 95;
@@ -114,7 +114,7 @@ function fallingLeaves(t, front) {
 /** Layers from back to front. `still` layers never change within the scene. */
 export function render({ t, duration, beat: b, cast, still }) {
   const cat = catAt(t, b, duration);
-  const person = personAt(t, b, cat);
+  const person = personAt(t, b, cat, cast);
   const close = smooth(t, b.reach.at(0.45), b.approach.end);
   const drift = smooth(t, 0, b.reach.start);
   const camera = {
@@ -123,7 +123,7 @@ export function render({ t, duration, beat: b, cast, still }) {
     zoom: lerp(lerp(1.03, 1.08, drift), 1.5 + 0.05 * smooth(t, b.bond.start, duration), close),
   };
   const human = drawPerson(person, cast.person);
-  const top = catHeadPoint(cat, -52, -112);
+  const top = petHeadPoint(cat, cast.pet, -52, -112);
   return {
     camera,
     layers: [
@@ -134,7 +134,7 @@ export function render({ t, duration, beat: b, cast, still }) {
         id: 'actors', depth: 1,
         svg: fallingLeaves(t, false) +
           shadow(person.x + person.crouch * 14, STREET_GROUND, 92 + person.crouch * 48) + shadow(cat.x + 6, STREET_GROUND, 128) +
-          human.body + drawCat(cat, cast.pet, 'pet') + human.arm + heart(t, b.bond.at(0.45), top),
+          human.body + drawPet(cat, cast.pet) + human.arm + heart(t, b.bond.at(0.45), top),
       },
       { id: 'front', depth: 1.18, svg: fallingLeaves(t, true) },
     ],

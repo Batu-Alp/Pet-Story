@@ -3,7 +3,7 @@ import { blink, clamp, cruise, lerp, pulse, smooth } from '../math.js';
 import { INK, P, curve, ellipse, ellipsePath, group, n, path, stroke, wobble } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, pictures, plant, room, rug, shelf, windowFrame, windowView } from '../backdrops/room.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { heart, jump, shadow } from './shared.js';
 
 export const beats = ['bed', 'box'];
@@ -67,8 +67,8 @@ export function render({ t, duration, beat: b, cast, still }) {
       {
         id: 'actors', depth: 1,
         svg: shadow(BOX, Y + 10, 215) + (boxed ? '' : shadow(cat.x + 8, Y + 14, 122 * (1 - leap))) + carton('back', turn) +
-          (boxed ? inBox + group(drawCat(cat, cast.pet, 'pet'), '', 'clip-path="url(#in-box)"') + carton('front', turn) : carton('front', turn) + drawCat(cat, cast.pet, 'pet')) +
-          heart(t, m.leap[1] + 1.1, catHeadPoint(cat, 70, -80)),
+          (boxed ? inBox + group(drawPet(cat, cast.pet), '', 'clip-path="url(#in-box)"') + carton('front', turn) : carton('front', turn) + drawPet(cat, cast.pet)) +
+          heart(t, m.leap[1] + 1.1, petHeadPoint(cat, cast.pet, 70, -80)),
       },
     ],
   };

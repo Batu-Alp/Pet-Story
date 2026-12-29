@@ -48,6 +48,7 @@ All in `assets/sounds`, trimmed, filtered and levelled for this project.
 |---|---|---|---|
 | `meow` | [meow-1.wav](https://freesound.org/people/nathan-osman/sounds/686775/) | nathan-osman | CC0 1.0 |
 | `meow-soft`, `meow-short` | [Kitten mewing / young baby cat meowing](https://freesound.org/people/XxTamisxx/sounds/735643/) | XxTamisxx | CC0 1.0 |
+| `bark`, `bark-soft`, `bark-short` | [Dog barking mono](https://opengameart.org/content/dog-barking-mono) (OGA-BY 3.0 or CC0; used under CC0) | Brandon Morris, submitted by HaelDB | CC0 1.0 |
 | `purr` | [Purr (10 sec loopable)](https://commons.wikimedia.org/wiki/File:Purr_(10_sec_loopable).ogg) | Insanejeff at English Wikipedia | Public domain, released by the author |
 | `crunch-1` to `crunch-3` | [7 Eating Crunches](https://opengameart.org/content/7-eating-crunches) | StarNinjas | CC0 1.0 |
 | `step`, `leaves` | [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds | CC0 1.0 |
@@ -55,12 +56,15 @@ All in `assets/sounds`, trimmed, filtered and levelled for this project.
 | `latch`, `slide`, `paper`, `carton` | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | CC0 1.0 |
 | `chime` | Generated for this project | pet-story | MIT |
 
-## Photos in the example
+## Photos in the examples
 
-Tarçın is fictional. Different cats stand in for it; resized from the originals.
+Tarçın and Hazel are fictional. Different cats stand in for Tarçın; resized from the originals.
 
-| File in `examples/tarcin/photos` | Source | Author | Licence |
+| File in `examples` | Source | Author | Licence |
 |---|---|---|---|
-| `stretching.jpg` | [Stretching red cat](https://commons.wikimedia.org/wiki/File:Stretching_red_cat.jpg) | Gehadad | CC0 1.0 |
-| `washing.jpg` | [Ginger and white cat](https://commons.wikimedia.org/wiki/File:Ginger_and_white_cat.jpg) | Karin Laurila | CC0 1.0 |
-| `today.jpg` | [Chester at Brunswick Square Gardens](https://commons.wikimedia.org/wiki/File:Chester_at_Brunswick_Square_Gardens_2023-02-05.jpg) | Andy Li | CC0 1.0 |
+| `tarcin/photos/stretching.jpg` | [Stretching red cat](https://commons.wikimedia.org/wiki/File:Stretching_red_cat.jpg) | Gehadad | CC0 1.0 |
+| `tarcin/photos/washing.jpg` | [Ginger and white cat](https://commons.wikimedia.org/wiki/File:Ginger_and_white_cat.jpg) | Karin Laurila | CC0 1.0 |
+| `tarcin/photos/today.jpg` | [Chester at Brunswick Square Gardens](https://commons.wikimedia.org/wiki/File:Chester_at_Brunswick_Square_Gardens_2023-02-05.jpg) | Andy Li | CC0 1.0 |
+| `hazel/photos/window.jpg` | [Dog looking out window](https://commons.wikimedia.org/wiki/File:Picography-dog-looking-out-window-1.jpg) | Picography | CC0 1.0 |
+| `hazel/photos/yawning.jpg` | [Dog yawning](https://commons.wikimedia.org/wiki/File:Picography-dog-yawning-1.jpg) | Picography | CC0 1.0 |
+| `hazel/photos/today.jpg` | [Shiba inu forest walk](https://commons.wikimedia.org/wiki/File:Picography-shiba-inu-dog-forest-walk-sm-1.jpg) | Picography | CC0 1.0 |

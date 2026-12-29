@@ -2,7 +2,7 @@
 import { blink, clamp, cruise, lerp, pulse, smooth } from '../math.js';
 import { P, group, n, stroke } from '../draw.js';
 import { FLOOR, curtains, floorLamp, night, pictures, room, rug, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { jump, over, shadow } from './shared.js';
 
@@ -49,7 +49,7 @@ export function render({ t, duration, beat: b, cast, still }) {
   // Half awake at the end: a smile and a hand on the pet.
   const wake = smooth(t, b.curl.at(0.45), b.curl.at(0.8));
   const rest = P(px + 74, FLOOR - 200);
-  const stroking = catHeadPoint(cat, 14 + Math.sin(t * 1.6) * 10, -62);
+  const stroking = petHeadPoint(cat, cast.pet, 14 + Math.sin(t * 1.6) * 10, -62);
   const breath = Math.sin(t * 1.5);
   const person = drawPerson({
     x: px, y: FLOOR + 14, scale: 0.95, seat: 1, indoor: true, lean: -3, breath: breath * 2, hand: over(rest, stroking, wake), reach: 1,
@@ -61,7 +61,7 @@ export function render({ t, duration, beat: b, cast, still }) {
     layers: [
       { id: 'room', depth: 1, svg: still.room },
       { id: 'cat-back', depth: 1, svg: leap >= 1 ? '' : shadow(cat.x, FLOOR + 14, 120 * (1 - leap)) },
-      { id: 'actors', depth: 1, svg: person.body + drawCat(cat, cast.pet, 'pet') + person.arm },
+      { id: 'actors', depth: 1, svg: person.body + drawPet(cat, cast.pet) + person.arm },
       { id: 'light', depth: 1, svg: still.light },
       { id: 'zzz', depth: 1, svg: zzz(t, px + 78, FLOOR - 520, 1 - wake) },
     ],

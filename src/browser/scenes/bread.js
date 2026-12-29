@@ -3,7 +3,7 @@ import { blink, clamp, hash, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, curve, ellipse, n, path, stroke } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { curtains, pictures, plant, room, rug, shelf, windowFrame, windowView } from '../backdrops/room.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { TOP, table } from './cup.js';
 import { burst, cozy, shadow } from './shared.js';
 
@@ -55,7 +55,7 @@ function draw({ t, duration, beat: b, cast, still }) {
     camera: { x: lerp(880, 890, near), y: lerp(560, 560, near), zoom: lerp(1.15, 1.6, near) + 0.03 * smooth(t, last, duration) },
     layers: [
       { id: 'room', depth: 1, svg: still.room },
-      { id: 'actors', depth: 1, svg: shadow(CAT + 6, TOP + 6, 118, 0.2) + loaf(bites) + crumbs + drawCat(cat, cast.pet, 'pet') + burst(t, last + 0.65, catHeadPoint(cat), [-130, -105, -75, -50], 84, 0.7) },
+      { id: 'actors', depth: 1, svg: shadow(CAT + 6, TOP + 6, 118, 0.2) + loaf(bites) + crumbs + drawPet(cat, cast.pet) + burst(t, last + 0.65, petHeadPoint(cat, cast.pet), [-130, -105, -75, -50], 84, 0.7) },
     ],
   };
 }

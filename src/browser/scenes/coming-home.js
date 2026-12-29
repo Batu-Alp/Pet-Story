@@ -3,7 +3,7 @@ import { TAU, blink, clamp, cruise, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, curve, ellipse, group, n, path, stroke } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, door, pictures, plant, room, rug, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
-import { drawCat } from '../characters/cat.js';
+import { drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { shadow } from './shared.js';
 
@@ -68,7 +68,7 @@ export function render({ t, duration, beat: b, cast, still }) {
         svg: shadow(px, Y, 90) + shadow(cx, Y + 8, 165 * down) + person.body +
           `<clipPath id="inside"><rect x="${n(cx - 144)}" y="${n(cy - 220)}" width="296" height="230"/><rect x="${n(edge)}" y="0" width="1400" height="1200"/></clipPath>` +
           carrier(cx, cy, open, 'back') + (travel > 0 ? shadow(Math.max(cat.x, edge + 60), Y, 100 * smooth(t, b.step.at(0.2), b.step.at(0.7))) : '') +
-          (t > to ? group(drawCat(cat, cast.pet, 'pet'), '', 'clip-path="url(#inside)"') : '') + carrier(cx, cy, open, 'front') + person.arm,
+          (t > to ? group(drawPet(cat, cast.pet), '', 'clip-path="url(#inside)"') : '') + carrier(cx, cy, open, 'front') + person.arm,
       },
     ],
   };

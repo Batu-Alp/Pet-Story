@@ -3,7 +3,7 @@ import { blink, clamp, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, curve, ellipse, ellipsePath, group, n, path, stroke } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, pictures, plant, room, rug, shelf, windowFrame, windowView } from '../backdrops/room.js';
-import { drawCat } from '../characters/cat.js';
+import { drawPet } from '../characters/pet.js';
 import { shadow } from './shared.js';
 
 export const beats = ['look', 'push', 'crash'];
@@ -81,7 +81,7 @@ export function render({ t, duration, beat: b, cast, still }) {
       { id: 'room', depth: 1, svg: still.room },
       {
         id: 'actors', depth: 1,
-        svg: shadow(CAT + 10, TOP + 6, 96, 0.22) + (drop < 1 ? cup(x + drop * 58, TOP + 8 + drop * drop * (FLOOR - TOP + 6), smooth(t, fallAt(b) - 0.15, b.crash.start) * 128) : '') + drawCat(cat, cast.pet, 'pet') + pieces(hit),
+        svg: shadow(CAT + 10, TOP + 6, 96, 0.22) + (drop < 1 ? cup(x + drop * 58, TOP + 8 + drop * drop * (FLOOR - TOP + 6), smooth(t, fallAt(b) - 0.15, b.crash.start) * 128) : '') + drawPet(cat, cast.pet) + pieces(hit),
       },
     ],
   };

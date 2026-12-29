@@ -1,7 +1,7 @@
 // Ending: the drawn pet in a frame turns into a real, recent photo.
 import { blink, hash, lerp, pulse, smooth } from '../math.js';
 import { group, n, path } from '../draw.js';
-import { drawCat } from '../characters/cat.js';
+import { drawPet } from '../characters/pet.js';
 import { frame, page, tape } from './photos.js';
 import { heart } from './shared.js';
 import { P } from '../draw.js';
@@ -24,7 +24,7 @@ export function render({ t, duration, beat: b, cast, config, still }) {
     lid: blink(t, 4), happy, paw: P(116, -108 + Math.sin(t * 11) * 18), pawReach: happy, tailUp: 0.08, tailCurl: 0.8, tailWave: t * 2.4, tailSwing: 0.35,
   };
   // Paper hearts and scraps drift down around the photo.
-  const party = Array.from({ length: 34 }, (_, i) => {
+  const party = config.calm ? '' : Array.from({ length: 34 }, (_, i) => {
     const age = t - from - 0.9 - hash(i, 91) * 1.6;
     if (age <= 0) return '';
     const x = (hash(i, 92) < 0.5 ? 40 + hash(i, 93) * 330 : 1550 + hash(i, 93) * 330) + Math.sin(age * 1.8 + i) * 30;
@@ -36,7 +36,7 @@ export function render({ t, duration, beat: b, cast, config, still }) {
   const place = `translate(${CX} ${CY}) rotate(-1.5)`;
   const drawn = `<clipPath id="pic"><rect x="${n(-w / 2)}" y="${-H / 2}" width="${n(w)}" height="${H}"/></clipPath>` +
     group(`<rect x="${n(-w / 2)}" y="${-H / 2}" width="${n(w)}" height="${H}" fill="${config.background ?? '#a9c4a0'}"/>` +
-      `<ellipse cx="0" cy="${H / 2 + 30}" rx="${n(w * 0.8)}" ry="150" fill="#7fa37c"/><ellipse cx="0" cy="${H / 2 - 56}" rx="230" ry="20" fill="#3b2a3a" opacity=".25"/>` + drawCat(cat, cast.pet, 'pet'), '', 'clip-path="url(#pic)"');
+      `<ellipse cx="0" cy="${H / 2 + 30}" rx="${n(w * 0.8)}" ry="150" fill="#7fa37c"/><ellipse cx="0" cy="${H / 2 - 56}" rx="230" ry="20" fill="#3b2a3a" opacity=".25"/>` + drawPet(cat, cast.pet), '', 'clip-path="url(#pic)"');
   // The edge of the opening circle, so the change reads as a page trick.
   const radius = reveal * Math.hypot(w, H) * 0.56;
   return {
@@ -50,4 +50,4 @@ export function render({ t, duration, beat: b, cast, config, still }) {
   };
 }
 
-export const sounds = ({ beat: b }) => [{ name: 'paper', at: 0.1, gain: 0.6 }, { name: 'chime', at: b.real.start - 0.4, gain: 0.4 }, { name: 'meow', at: b.real.at(0.5), gain: 0.26 }];
+export const sounds = ({ beat: b, config }) => [{ name: 'paper', at: 0.1, gain: 0.6 }, { name: 'chime', at: b.real.start - 0.4, gain: 0.4 }, ...(config.calm ? [] : [{ name: 'meow', at: b.real.at(0.5), gain: 0.26 }])];

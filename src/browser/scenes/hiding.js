@@ -3,7 +3,7 @@ import { blink, clamp, cruise, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, group, path, stroke } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, bowl, bowlFront, curtains, pictures, plant, room, rug, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
-import { CAT_STRIDE, drawCat } from '../characters/cat.js';
+import { PET_STRIDE, drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { shadow } from './shared.js';
 
@@ -31,7 +31,7 @@ export function render({ t, beat: b, cast, still }) {
   const cat = {
     time: t,
     x: 752 + peek + moved, y: FLOOR + lerp(-16, 12, smooth(t, sneak[0], sneak[0] + 0.7)), scale: 1,
-    travel: peek + moved + CAT_STRIDE * 0.1, walk,
+    travel: peek + moved + PET_STRIDE * 0.1, walk,
     crouch: lerp(0.35, 0.72, shy) + eat * 0.25, headX: eat * 34, headY: eat * (62 + chew * 3.5), headTilt: eat * 7 + (1 - eat) * pulse(t, b.hide.at(0.2), b.hide.at(0.3), b.hide.at(0.4), b.hide.at(0.48)) * -9,
     lookX: lerp(0.7, 0.25, pulse(t, b.hide.at(0.75), b.hide.at(0.82), b.hide.at(0.92), b.hide.end)), lookY: eat * 0.8,
     ears: shy * 0.45 + eat * 0.15, pupil: lerp(0.65, 1, shy), lid: Math.max(blink(t, 8), eat * 0.35), breath: Math.sin(t * 2.8),
@@ -44,7 +44,7 @@ export function render({ t, beat: b, cast, still }) {
     lookX: lerp(0.6, 0.95, notice), lookY: lerp(0.8, 0.35, notice), smile: lerp(0.35, 1, notice), lid: blink(t, 31, 3.5), breath: Math.sin(t * 1.6), headTilt: notice * 4,
   }, cast.person);
   const c = cat.x > 860;
-  const animal = shadow(cat.x + 10, cat.y, c ? 120 : 0) + drawCat(cat, cast.pet, 'pet');
+  const animal = shadow(cat.x + 10, cat.y, c ? 120 : 0) + drawPet(cat, cast.pet);
   const near = smooth(t, b.food.at(0.1), b.food.at(0.8));
   return {
     camera: { x: lerp(900, 1130, near), y: lerp(560, 650, near), zoom: lerp(1.1, 1.36, near) },

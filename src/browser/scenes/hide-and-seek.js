@@ -2,7 +2,7 @@
 import { TAU, blink, cruise, lerp, pulse, smooth } from '../math.js';
 import { P, n, stroke } from '../draw.js';
 import { FLOOR, curtains, pictures, plant, room, rug, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
-import { catHeadPoint, drawCat } from '../characters/cat.js';
+import { petHeadPoint, drawPet } from '../characters/pet.js';
 import { drawPerson } from '../characters/person.js';
 import { cozy, heart, shadow } from './shared.js';
 
@@ -44,7 +44,7 @@ function draw({ t, duration, beat: b, cast, still }) {
   const down = smooth(t, b.bite.start - 0.7, b.bite.start + 0.1);
   const search = 1 - down;
   const s = (Math.sin(t * 2.3) + 1) / 2;
-  const onHead = catHeadPoint(cat, lerp(6, 32, s), lerp(-56, -47, s));
+  const onHead = petHeadPoint(cat, cast.pet, lerp(6, 32, s), lerp(-56, -47, s));
   const hand = P(lerp(offered.x + jerk, onHead.x, love) + Math.sin(love * Math.PI) * 30, lerp(offered.y + Math.sin(t * 7) * 6 * fight, onHead.y, love) - Math.sin(love * Math.PI) * 90);
   const person = drawPerson({
     x: PERSON, y: Y + 8, scale: 0.98, facing: -1, indoor: true, crouch: down, hand: P(lerp(PERSON - 62, hand.x, down), lerp(Y - 446, hand.y, down)), reach: Math.max(smooth(t, 0.3, 0.8) * search, down),
@@ -61,9 +61,9 @@ function draw({ t, duration, beat: b, cast, still }) {
     // The cat stays behind the sofa's layer throughout, so it can slip out without jumping forward.
     layers: [
       { id: 'room', depth: 1, svg: still.room },
-      { id: 'behind', depth: 1, svg: (t < go[0] ? '' : shadow(cat.x + 6, Y, 124)) + drawCat(cat, cast.pet, 'pet') },
+      { id: 'behind', depth: 1, svg: (t < go[0] ? '' : shadow(cat.x + 6, Y, 124)) + drawPet(cat, cast.pet) },
       { id: 'sofa', depth: 1, svg: still.sofa },
-      { id: 'actors', depth: 1, svg: shadow(PERSON - down * 14, Y, 92 + down * 48) + person.body + person.arm + pow + heart(t, b.love.at(0.4), catHeadPoint(cat, -50, -100)) + heart(t, b.love.at(0.75), catHeadPoint(cat, -60, -80)) },
+      { id: 'actors', depth: 1, svg: shadow(PERSON - down * 14, Y, 92 + down * 48) + person.body + person.arm + pow + heart(t, b.love.at(0.4), petHeadPoint(cat, cast.pet, -50, -100)) + heart(t, b.love.at(0.75), petHeadPoint(cat, cast.pet, -60, -80)) },
     ],
   };
 }

@@ -3,7 +3,7 @@ import { blink, clamp, cruise, hash, lerp, pulse, smooth } from '../math.js';
 import { INK, P, box, curve, ellipse, ellipsePath, group, n, path, stroke, wobble } from '../draw.js';
 import { shape } from '../backdrops/parts.js';
 import { FLOOR, curtains, pictures, plant, room, rug, shelf, sofa, sofaArms, windowFrame, windowView } from '../backdrops/room.js';
-import { drawCat } from '../characters/cat.js';
+import { drawPet } from '../characters/pet.js';
 import { burst, cozy, landing, shadow, turnRound } from './shared.js';
 
 export const beats = ['proud', 'scratch', 'thread'];
@@ -105,7 +105,7 @@ function draw({ t, duration, beat: b, cast, still }) {
     layers: [
       { id: 'room', depth: 1, svg: still.room },
       { id: 'marks', depth: 1, svg: damage(s.p) },
-      { id: 'actors', depth: 1, svg: shadow(BASKET, Y + 6, 110) + shadow(cat.x + 6, Y + 4, 118) + lines + basket(swat * 11) + rolls + fluff(t, b) + drawCat(cat, cast.pet, 'pet') + burst(t, hit, P(BASKET, Y - 120), [-140, -115, -90, -65, -40], 40, 0.45) },
+      { id: 'actors', depth: 1, svg: shadow(BASKET, Y + 6, 110) + shadow(cat.x + 6, Y + 4, 118) + lines + basket(swat * 11) + rolls + fluff(t, b) + drawPet(cat, cast.pet) + burst(t, hit, P(BASKET, Y - 120), [-140, -115, -90, -65, -40], 40, 0.45) },
     ],
   };
 }
